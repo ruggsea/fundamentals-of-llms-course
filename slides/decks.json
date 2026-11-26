@@ -67,10 +67,10 @@
   "n": "06",
   "date": "19 Nov",
   "file": "06-data-cleaning.md",
-  "promise": "Filtered, deduplicated web is the pretraining corpus; live: clean a small Common Crawl sample in class.",
-  "title": "Data cleaning",
+  "promise": "A pretraining corpus comes out of a chain of blocks (extract, language ID, rules, dedup, quality, rewriting), each with a few options and a paper behind it.",
+  "title": "Data cleaning and filtering",
   "note": "",
-  "available": false
+  "available": true
  },
  {
   "n": "07",

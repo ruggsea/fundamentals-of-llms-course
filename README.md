@@ -29,7 +29,7 @@ Slides and reading lists will be added as we work through them.
 | 04 | 05 Nov | The transformer block. | [slides](https://ruggsea.github.io/fundamentals-of-llms-course/slides/?deck=lectures/04-transformer-block.md) |
 | 05 | 12 Nov | Training. Assignment 1 released. | [slides](https://ruggsea.github.io/fundamentals-of-llms-course/slides/?deck=lectures/05-training.md) |
 | A1 | 12 Nov | Assignment 1. | [slides](https://ruggsea.github.io/fundamentals-of-llms-course/slides/?deck=lectures/assignment1.md) |
-| 06 | 19 Nov | Data cleaning. | after the session |
+| 06 | 19 Nov | Data cleaning and filtering. | [slides](https://ruggsea.github.io/fundamentals-of-llms-course/slides/?deck=lectures/06-data-cleaning.md) |
 | 07 | 26 Nov | Data mixing. | after the session |
 | 08 | 03 Dec | Inference. Room: SR 15.05 (room change). | after the session |
 | 09 | 10 Dec | Evaluation. | after the session |
@@ -92,6 +92,15 @@ The reading material from the slides, per lecture.
 - Hägele et al. 2024, [Scaling Laws and Compute-Optimal Training Beyond Fixed Training Durations](https://arxiv.org/abs/2405.18392). The WSD paper.
 - Sebastian Raschka, [Build a Large Language Model From Scratch, chapter 5](https://github.com/rasbt/LLMs-from-scratch/tree/main/ch05). Pretraining on unlabeled data, as notebooks.
 - Weights & Biases, [quickstart](https://docs.wandb.ai/quickstart).
+
+**06 · Data cleaning and filtering** (19 Nov)
+
+- Hugging Face, [FineWeb: decanting the web for the finest text data at scale](https://huggingface.co/spaces/HuggingFaceFW/blogpost-fineweb-v1). Read this one if you read only one.
+- Baack 2024, [Training Data for the Price of a Sandwich](https://www.mozillafoundation.org/en/research/library/generative-ai-training-data/common-crawl/). What Common Crawl is, and is not.
+- Longpre et al. 2023, [A Pretrainer's Guide to Training Data](https://arxiv.org/abs/2305.13169). What each filter does to the model.
+- Su et al. 2024, [Nemotron-CC](https://arxiv.org/abs/2412.02595). Classifier ensembles and rewriting.
+- Stanford CS336, lectures [13](https://github.com/stanford-cs336/lectures/blob/main/lecture_13.py) and [14](https://github.com/stanford-cs336/lectures/blob/main/lecture_14.py). Data, with code.
+- [datatrove](https://github.com/huggingface/datatrove), examples/fineweb.py. The whole FineWeb recipe in one file.
 
 Additional resources and reading material will be posted in the Discord.
 
