@@ -27,18 +27,18 @@ Slides and reading lists will be added as we work through them.
 | 02 | 15 Oct | Tokenizers. Ruggero's hour, then Lorenz on agents. | [slides](https://ruggsea.github.io/fundamentals-of-llms-course/slides/?deck=lectures/02-tokenizers.md) · [Agentic coding slides](https://ruggsea.github.io/fundamentals-of-llms-course/agentic-coding/slides/) · [Getting started with coding agents](https://github.com/ruggsea/fundamentals-of-llms-course/blob/main/agentic-coding/getting-started.md) |
 | 03 | 29 Oct | Attention, by hand. | [slides](https://ruggsea.github.io/fundamentals-of-llms-course/slides/?deck=lectures/03-attention.md) |
 | 04 | 05 Nov | The transformer block. | [slides](https://ruggsea.github.io/fundamentals-of-llms-course/slides/?deck=lectures/04-transformer-block.md) |
-| 05 | 12 Nov | Training. Assignment 1 released. | [slides](https://ruggsea.github.io/fundamentals-of-llms-course/slides/?deck=lectures/05-training.md) |
+| 05 | 12 & 19 Nov | Training. Assignment 1 released. | [slides](https://ruggsea.github.io/fundamentals-of-llms-course/slides/?deck=lectures/05-training.md) |
 | A1 | 12 Nov | Assignment 1. | [slides](https://ruggsea.github.io/fundamentals-of-llms-course/slides/?deck=lectures/assignment1.md) |
-| 06 | 19 Nov | Data cleaning and filtering. | [slides](https://ruggsea.github.io/fundamentals-of-llms-course/slides/?deck=lectures/06-data-cleaning.md) |
-| 07 | 26 Nov | Data mixing. | after the session |
-| 08 | 03 Dec | Inference. Room: SR 15.05 (room change). | after the session |
-| 09 | 10 Dec | Evaluation. | after the session |
+| 06 | 26 Nov | Data cleaning and filtering. | [slides](https://ruggsea.github.io/fundamentals-of-llms-course/slides/?deck=lectures/06-data-cleaning.md) |
+| 07 | 03 Dec | Data mixing. | after the session |
+| 08 | 10 Dec | Inference. Room: SR 15.05 (room change). | after the session |
+| 09 | 17 Dec | Evaluation. | after the session |
 | | 16–18 Dec | Assignment 1 defences, bookable slots | |
-| 10 | 17 Dec | Post-training. | after the session |
-| 11 | 07 Jan | DPO & GRPO. | after the session |
-| 12 | 14 Jan | Reasoning. | after the session |
-| 13 | 21 Jan | Agents & tools. | after the session |
-| 14 | 28 Jan | Reading a technical report. Last session. | after the session |
+| 10 | 07 Jan | Post-training. | after the session |
+| 11 | 14 Jan | DPO & GRPO. | after the session |
+| 12 | 21 Jan | Reasoning. | after the session |
+| 13 | 28 Jan | Agents & tools. | after the session |
+| 14 | 04 Feb | Reading a technical report. Last session. | after the session |
 | | 3–5 Feb | Assignment 2 defences, bookable slots | |
 
 ## Reading material
@@ -82,7 +82,7 @@ The reading material from the slides, per lecture.
 - Callum McDougall, [Induction heads, illustrated](https://www.lesswrong.com/posts/TvrfY4c9eaGLeyDkE/induction-heads-illustrated), 2023. Two heads working together to copy text, step by step in diagrams.
 - Adam Casson, [Transformer FLOPs](https://www.adamcasson.com/posts/transformer-flops). Where the compute of a transformer goes, and when attention's share grows.
 
-**05 · Training** (12 Nov)
+**05 · Training** (12 & 19 Nov)
 
 - Hugging Face LLM course, [A full training loop](https://huggingface.co/learn/llm-course/chapter3/4). The same loop, written for fine-tuning.
 - Hugging Face LLM course, [Training a causal language model from scratch](https://huggingface.co/learn/llm-course/chapter7/6).
@@ -93,7 +93,7 @@ The reading material from the slides, per lecture.
 - Sebastian Raschka, [Build a Large Language Model From Scratch, chapter 5](https://github.com/rasbt/LLMs-from-scratch/tree/main/ch05). Pretraining on unlabeled data, as notebooks.
 - Weights & Biases, [quickstart](https://docs.wandb.ai/quickstart).
 
-**06 · Data cleaning and filtering** (19 Nov)
+**06 · Data cleaning and filtering** (26 Nov)
 
 - Hugging Face, [FineWeb: decanting the web for the finest text data at scale](https://huggingface.co/spaces/HuggingFaceFW/blogpost-fineweb-v1). Read this one if you read only one.
 - Baack 2024, [Training Data for the Price of a Sandwich](https://www.mozillafoundation.org/en/research/library/generative-ai-training-data/common-crawl/). What Common Crawl is, and is not.
