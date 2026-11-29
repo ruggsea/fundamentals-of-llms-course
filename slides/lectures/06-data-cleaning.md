@@ -1,7 +1,7 @@
 <!-- .slide: class="title" -->
 
 <div class="text">
-<p class="kicker">Advanced Machine Learning · Lecture 6 · 19 Nov 2026</p>
+<p class="kicker">Advanced Machine Learning · Lecture 6 · 26 Nov 2026</p>
 
 # Cleaning the web
 
@@ -1131,7 +1131,7 @@ Note: 1: Wolfe, "A Guide for Debugging LLM Training Data": inspection "should oc
 <!-- .slide: class="title" -->
 
 <div class="text">
-<p class="kicker">Next week · 26 Nov</p>
+<p class="kicker">Next week · 03 Dec</p>
 
 # Data mixing
 
