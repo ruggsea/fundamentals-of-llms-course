@@ -30,7 +30,7 @@ Slides and reading lists will be added as we work through them.
 | 05 | 12 & 19 Nov | Training. Assignment 1 released. | [slides](https://ruggsea.github.io/fundamentals-of-llms-course/slides/?deck=lectures/05-training.md) |
 | A1 | 12 Nov | Assignment 1. | [slides](https://ruggsea.github.io/fundamentals-of-llms-course/slides/?deck=lectures/assignment1.md) |
 | 06 | 26 Nov | Data cleaning and filtering. | [slides](https://ruggsea.github.io/fundamentals-of-llms-course/slides/?deck=lectures/06-data-cleaning.md) |
-| 07 | 03 Dec | Data mixing. | after the session |
+| 07 | 03 Dec | Data mixing. | [slides](https://ruggsea.github.io/fundamentals-of-llms-course/slides/?deck=lectures/07-data-mixing.md) |
 | 08 | 10 Dec | Inference. Room: SR 15.05 (room change). | after the session |
 | 09 | 17 Dec | Evaluation. | after the session |
 | | 16–18 Dec | Assignment 1 defences, bookable slots | |

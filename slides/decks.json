@@ -79,7 +79,7 @@
   "promise": "Mixture and quality decide the model more than architecture; mid-training and annealing are data decisions.",
   "title": "Data mixing",
   "note": "",
-  "available": false
+  "available": true
  },
  {
   "n": "08",
