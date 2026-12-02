@@ -14,12 +14,11 @@
 
 <p class="kicker">Where we are · 1</p>
 
-## Same architecture and budget with different data gives a different model.
+## Change only the data and MMLU moves from 33 to 37.
 
 ![FineWeb vs FineWeb-Edu at 1.71B parameters](figures/07_fineweb_edu.png)
 
 MMLU and ARC are multiple-choice exams for models: school and university questions, scored as the share answered right. Lecture 9 takes them apart.
-
 <p class="caption">Penedo et al. 2024, "The FineWeb Datasets", arXiv 2406.17557, Section 4. 1.71B model, 350B tokens. Plot: figures/07_fineweb_edu.py.</p>
 
 Note: Explain the plot first: two bars per benchmark, the same model trained twice, once on FineWeb and once on FineWeb-Edu. MMLU is Massive Multitask Language Understanding (57 subjects); ARC is the AI2 Reasoning Challenge (grade-school science). Source: FineWeb paper Section 4: "MMLU score increases from 33% to 37%, a relative improvement of approximately 12%, and ARC score goes from 46% to 57%". The only change is the data: FineWeb-Edu is FineWeb filtered by an educational-quality classifier, keeping roughly the top tenth. Say: architecture tweaks from lecture 4 buy you a point or two; this is four and eleven. Bridge from lecture 6: last week you cleaned the web; today is which documents, from which sources, how often and in what order. Also from the paper: FineWeb-Edu reaches Matrix's final MMLU "with almost 10x fewer tokens" (33.6% at 38B tokens vs ~300B).
@@ -33,7 +32,9 @@ Note: Explain the plot first: two bars per benchmark, the same model trained twi
 > Llama 3 uses a standard, dense Transformer architecture. It does not deviate significantly from Llama and Llama 2 in terms of model architecture; our performance gains are primarily driven by improvements in data quality and diversity as well as by increased training scale.
 > <cite>Llama Team, "The Llama 3 Herd of Models", 2024, Section 3.2</cite>
 
-Note: Quote verbatim from arXiv 2407.21783, Section 3.2 (first paragraph). The only architecture change they list as large is GQA with 8 KV heads, which is an inference choice (next week). Taken on trust: this is Meta's own attribution; they did not publish an ablation that separates data from scale.
+<p class="caption">One line below the quote, in a smaller size: taken on trust, because Meta published no ablation that separates data from scale.</p>
+
+Note: Quote verbatim from arXiv 2407.21783, Section 3.2 (first paragraph). Taken on trust: this is Meta's own attribution; they did not publish an ablation that separates data from scale.
 
 ---
 
@@ -44,6 +45,8 @@ Note: Quote verbatim from arXiv 2407.21783, Section 3.2 (first paragraph). The o
 
 ## Weights decide how often each source is read.
 </div>
+
+Note: And then? Last week ended with a clean corpus. The corpus is not one thing but a stack of sources, and the recipe that decides how often we read each one is a list of weights. First, what a weight is.
 
 ---
 
@@ -208,6 +211,8 @@ Note: Explain the plot: bar length is share of bytes, the label is how many time
 ## Small models can pick the weights.
 </div>
 
+Note: And then? Weights written by hand are guesses. A small model can be made to measure where it is falling behind, source by source, and that measurement can be turned into the weights.
+
 ---
 
 <p class="kicker">Learned mixtures · 1</p>
@@ -226,7 +231,9 @@ Note: Quote: "Our final data mix contains roughly 50% of tokens corresponding to
 
 <p class="kicker">Learned mixtures · 2</p>
 
-## DoReMi gives more weight to the domain where a small model lags most.
+## DoReMi weights most the domain where a small model lags.
+
+The proxy is a small model whose mixture we tune. The reference is a small model trained once on the default mixture. Both losses are measured on text neither trained on.
 
 | domain | proxy's loss | reference loss | behind by |
 |---|---|---|---|
@@ -258,6 +265,8 @@ w = w / w.sum()                                  # weights sum to 1 again
 print({d: round(float(x), 2) for d, x in zip(domains, w)})
 ```
 
+The exponential is the smooth rule: a lag of 0.4 multiplies a weight by 1.5, a lag of 0.1 by 1.1.
+
 Note: This is one step of the update in Xie et al. 2023, Section 2, with step size 1 and without the smoothing towards uniform they also apply. TODO: check the step size and smoothing constant against the paper before class. In the real run this happens at every training step of the proxy, and the weights are averaged over the run. Expected output: web 0.41, code 0.31, forum 0.28.
 
 ---
@@ -276,26 +285,31 @@ Note: The full DoReMi recipe: (1) train a small reference model on the default w
 
 <p class="kicker">Learned mixtures · 5</p>
 
-## The learned weights gave the 8B model 6.5 points and a 2.6× speed-up.
+## DoReMi's weights add 6.5 points and save 125k of 200k steps.
 
-- Average one-shot accuracy on 5 generative tasks rises **6.5 points** over the default weights.
-- The model reaches the baseline's final accuracy in **75k** of 200k steps, **2.6×** faster.
+- Average one-shot accuracy over five tasks rises **6.5 percentage points** over the Pile's default weights.
+- The 8B model reaches the baseline's final accuracy at step **75k** of 200k, which is 2.6x sooner in steps.
+- Finding the weights cost **8%** of the large model's compute: two runs of a 280M model.
 
-<p class="caption">Xie et al. 2023, Section 3.2, Figures 3 and 4.</p>
+<p class="caption">Xie et al. 2023, Section 3.2, Figures 2 and 3.</p>
 
-Note: Also from Section 3.2: loss improves on all 22 domains, including the ones DoReMi downweighted ("Despite downweighting some domains, DoReMi improves log-perplexity on all domains"). A learned mix can also land back on the hand-set one: Graliński and So, Snowflake, "Recipe for Success: Blending Data for Better LLM Pretraining", Aug 2024: "DoReMi experimentation unexpectedly converged to LLaMA-like distributions, upsampling Wikipedia while downsampling STEM sources". Their ablations used 350M models on 300B tokens. So the hand-set LLaMA mix was not bad.
+Note: Read the third bullet as the price. The 2.6x is in training steps, not wall clock, and the 8% is what the tuning cost. Also from Section 3.2: loss improves on all 22 domains, including the ones DoReMi downweighted ("Despite downweighting some domains, DoReMi improves log-perplexity on all domains"). A learned mix can also land back on the hand-set one: Graliński and So, Snowflake, "Recipe for Success: Blending Data for Better LLM Pretraining", Aug 2024: "DoReMi experimentation unexpectedly converged to LLaMA-like distributions, upsampling Wikipedia while downsampling STEM sources", with ablations on 350M models over 300B tokens.
+
 
 ---
 
 <p class="kicker">Learned mixtures · 6</p>
 
-## RegMix trains many tiny models on random mixtures and fits a curve through their losses.
+## RegMix fits a curve through hundreds of tiny training runs.
 
 ![A toy RegMix: 16 runs and a fitted curve](figures/07_regmix_toy.png)
 
 Each dot is one tiny training run. Fitting a curve through the dots is a regression. The mix at its lowest point is the one you train the real model on.
 
-<p class="caption">Liu et al., "RegMix", ICLR 2025, arXiv 2407.01492. Toy version with two sources: a pretend loss stands in for training. Plot: figures/07_regmix_toy.py.</p>
+- 512 runs of a 1M model on 1B tokens, then one 1B model on 25B tokens: the best of **64** candidate 1B models.
+- At the target scale, a law fitted on 70M runs reaches the default mixture's loss in **73%** of the steps (Ye et al. 2024).
+
+<p class="caption">Liu et al., "RegMix", ICLR 2025, arXiv 2407.01492; Ye et al. 2024, "Data Mixing Laws", arXiv 2403.16952, Section 4.2. Toy version with two sources: a pretend loss stands in for training. Plot: figures/07_regmix_toy.py.</p>
 
 Note: RegMix: draw 512 random mixtures, train one 1M-parameter model on each (1B tokens), fit a regression mixture → loss, ask it for the best of many new mixtures, train the real model once on that. Numbers from the abstract: the predicted mixture for a 1B model on 25B tokens beats all 64 alternative 1B models; matches or beats DoReMi "using just 10% of the computational resources". Their LightGBM regressor reaches 97.12% Spearman rank correlation between predicted and true loss ranks for 1M models (Table 2). Target is validation loss on Pile-CC. Finding worth saying aloud: web corpora correlate more with downstream performance than the "high quality" sources. In the toy, a hidden quadratic plus noise stands in for "train a 1M model and measure its loss", which is the expensive part; np.polyfit fits the curve. RegMix uses LightGBM instead of a quadratic, many sources instead of two, and 512 runs instead of 16. Deep version: the paper's Section 3.
 
@@ -303,10 +317,10 @@ Note: RegMix: draw 512 random mixtures, train one 1M-parameter model on each (1B
 
 <p class="kicker">Learned mixtures · 7</p>
 
-## Stratified sampling and simple token-count heuristics are baselines that learned mixtures often fail to beat.
+## Stratified sampling is a baseline learned mixtures rarely beat.
 
 - **Stratified** sampling gives every source the same weight.
-- **Aioli** (2024) finds that no existing method consistently beats stratified sampling on average test perplexity.
+- **Aioli** (2024) finds that no existing method consistently beats stratified sampling on average test perplexity, the loss the model puts on text it did not train on.
 - **Held et al.** (2025) find that token-count heuristics are strong baselines.
 - So run a stratified or token-count mix first, and make the learned mix beat it at the target scale.
 
@@ -321,7 +335,7 @@ Note: Aioli abstract: "no existing method consistently outperforms a simple stra
 ## Small runs pick the right dataset about 80% of the time.
 
 - DataDecide trained 25 corpora at 14 sizes, from 4M to 1B parameters, each 3 times with different random seeds: **1,050 models**.
-- Ranking corpora with one **150M** model predicts the **1B** ranking in **~80%** of pairs.
+- Ranking corpora with one **150M** model predicts the **1B** ranking in about **80%** of the pairs of corpora compared.
 
 <p class="caption">Magnusson et al. 2025, "DataDecide", arXiv 2504.11393.</p>
 
@@ -329,119 +343,15 @@ Note: Abstract: "the ranking of models at a single, small size (e.g., 150M param
 
 ---
 
-<!-- .slide: class="divider" data-background-image="assets/press.jpg" data-background-size="cover" data-background-position="center" -->
+<!-- .slide: class="divider" data-background-image="assets/semaphore.jpg" data-background-size="cover" data-background-position="center" -->
 
 <div class="band">
 <p class="kicker">Part 3</p>
 
-## A model scores every page.
+## Good data runs out, so we read what we have again.
 </div>
 
----
-
-<p class="kicker">Quality · 1</p>
-
-## A quality classifier reads a page and returns one number.
-
-<div class="cols">
-<div>
-
-**Tutorial page**
-
-*"To find the area of a circle, square the radius and multiply by pi. For a radius of 3 cm, the area is 3 × 3 × 3.14 = 28.3 square centimetres."*
-
-Its score is **2.84**, which rounds to 3, so we keep it.
-
-</div>
-<div>
-
-**Shop page**
-
-*"SALE! Buy 2 get 1 free. Free shipping on orders over €50. Add to cart now, offer ends Sunday."*
-
-Its score is **−0.24**, so we drop it.
-
-</div>
-</div>
-
-Keep a page if its rounded score is 3 or more, on a scale from 0 to 5.
-
-Note: Both snippets are written for the slide; the scores are real, from HuggingFaceFW/fineweb-edu-classifier, run on 26 Sep 2026 with the code two slides on. The raw score can leave the 0 to 5 range; the model card clamps it before rounding. TODO: swap in two real pages from the lecture 6 Common Crawl sample and rerun. Point: the "quality" of a document is now a number you can sort by, threshold, or bucket. Hold on to "bucket" for the end.
-
----
-
-<p class="kicker">Quality · 2</p>
-
-## FineWeb-Edu: a big model grades a sample, a small model grades the web.
-
-![The FineWeb-Edu pipeline](figures/07_fineweb_edu_pipeline.png)
-
-<p class="caption">Penedo et al. 2024, arXiv 2406.17557, Section 4. Plot: figures/07_fineweb_edu_pipeline.py.</p>
-
-Note: All numbers from Section 4 of the FineWeb paper. Llama-3-70B-Instruct scores 460,000 pages for educational value; the small classifier learns from 410,000 of them. It is a linear head on frozen Snowflake-arctic-embed-m embeddings; 82% is the F1 at threshold 3 on 50,000 held-out labels (held-out: kept aside, never trained on). Running it over all of FineWeb takes 6,000 hours on H100 graphics processing units (GPUs). The prompt is an additive rubric asking for grade-school and middle-school level knowledge "to avoid having the LLM favor highly technical pages like arXiv abstracts". Threshold 3 was chosen as the best trade-off between knowledge benchmarks and HellaSwag (Fig. 17 of the paper). This is the distillation pattern: expensive judge on a sample, cheap classifier on everything.
-
----
-
-<p class="kicker">Quality · 3</p>
-
-## The released classifier scores a page in six lines.
-
-```python
-from transformers import pipeline
-grader = pipeline("text-classification", model="HuggingFaceFW/fineweb-edu-classifier",
-                  function_to_apply="none")         # raw score, roughly 0..5
-
-for page in [tutorial_page, shop_page]:
-    score = grader(page, truncation=True)[0]["score"]
-    print(f"{score:.2f}", "keep" if round(score) >= 3 else "drop")
-```
-
-<pre class="output fragment">2.84 keep
--0.24 drop</pre>
-
-Note: Condensed from the model card of HuggingFaceFW/fineweb-edu-classifier; the card's own snippet uses AutoModelForSequenceClassification and clamps the score to 0..5 before rounding. The output is real: I ran exactly this on the two pages from the previous slide (torch, transformers, CPU). Too heavy for the in-browser Python (it needs torch and a 100M-parameter model), so it is shown, not run.
-
----
-
-<p class="kicker">Quality · 4</p>
-
-## Every recipe since 2023 is a grader plus an example of what good looks like.
-
-| recipe | grader | "good" means | kept |
-|---|---|---|---|
-| phi-1 (2023) | GPT-4 labels 100k files, a small classifier the rest | educational code | ~6B of 35B tokens |
-| QuRating (2024) | a language model, pairwise | 4 criteria; educational value transfers best | top-k per criterion |
-| FineWeb-Edu (2024) | Llama-3-70B, then a small classifier | grade-school educational value | ~10% |
-| DCLM (2024) | fastText | like OpenHermes-2.5 and top r/ExplainLikeImFive | top 10% |
-
-<p class="caption">Lineage from my data curation note. phi-1: Gunasekar et al. 2023, arXiv 2306.11644, Section 2.1. DCLM: Li et al. 2024, arXiv 2406.11794.</p>
-
-Note: My note: "quality: phi-1 'textbooks' 2023 → QuRating 2024 → FineWeb-Edu rubric". phi-1, Section 2.1: The Stack plus StackOverflow, "over 35B tokens"; GPT-4 annotated "about 100k samples" for "educational value for a student whose goal is to learn basic coding concepts"; a random forest on codegen embeddings then filters the rest to "about 6B tokens". DCLM is DataComp for Language Models. Its positives, from my note: "fastText classifier with positives = OpenHermes-2.5 + top r/ExplainLikeImFive, negatives = random web, top 10% → DCLM-Baseline (~4T); 7B on 2.6T matches Llama 3 8B on MMLU at 6.6x less compute." The word "quality" hides a choice: somebody decided what good examples (the positives) look like. For DCLM it is instruction data and ELI5 answers, which look like benchmark questions.
-
----
-
-<p class="kicker">Quality · 5</p>
-
-## Classifier filters seem to remove noise more than they find gold.
-
-- Filtering with a quality classifier **improves downstream tasks**.
-- It does **not** improve language modelling on the high-quality set itself.
-- It can beat training on the high-quality set directly.
-- The likely reading is that the filter's value lies in what it throws out.
-
-<p class="caption">"Removing Noise, Not Finding Gold", Apple, arXiv 2510.00866 (ICML 2026).</p>
-
-Note: From my note: "classifier filtering improves downstream tasks without improving LM on the high-quality set, and can beat training on the HQ set directly: filters remove noise rather than find gold. The best explanation of why the FineWeb-Edu/DCLM recipe works." TODO: verify the three bullets against the paper before class; they come from my note, not a fresh read.
-
----
-
-<!-- .slide: class="divider" data-background-image="assets/semaphore.jpg" data-background-size="cover" data-background-position="center" -->
-
-<div class="band">
-<p class="kicker">Part 4</p>
-
-## Good data runs out, so we repeat or rewrite it.
-</div>
+Note: And then? Every mixture so far assumed enough clean text to read each source once. It does not run out evenly, and pressing harder on the filter makes it run out sooner. Repeating becomes part of the mixture.
 
 ---
 
@@ -463,7 +373,7 @@ Note: Take three guesses from the room. Most will say something between 100B and
 
 <p class="kicker">Repetition · 1</p>
 
-## Four epochs of the same data are almost as good as fresh data.
+## Four epochs are almost as good as fresh data.
 
 ![Effective data vs epochs](figures/07_repetition.png)
 
@@ -503,7 +413,7 @@ $$ D' = U + U \cdot R^* \left(1 - e^{-R/R^*}\right) $$
 
 </div>
 
-<p class="inwords">In words: with R* = 15.4, 100B tokens read 4 times are worth about 373B fresh tokens; read 40 times, never more than 100 + 1,540B.</p>
+<p class="inwords">In words: with R* = 15.4, fitted to their 400 runs, 100B tokens read 4 times are worth about 373B fresh tokens; read 40 times, never more than 100 + 1,540B.</p>
 
 Note: $R^*$ is a constant fitted to their 400 runs, 15.4 (Muennighoff et al. 2023, Eq. 5). For small $R$ the bracket is close to $R/R^*$, so the formula is the dashed line again; for large $R$ it flattens at $U \cdot R^*$ extra. After about 16 epochs a repeated token is worth 1/e, about 37%, of a fresh one.
 
@@ -511,7 +421,7 @@ Note: $R^*$ is a constant fitted to their 400 runs, 15.4 (Muennighoff et al. 202
 
 <p class="kicker">Repetition · 3</p>
 
-## Forty epochs are worth about fifteen.
+## Forty passes over 100B tokens are worth about 1,500B fresh ones.
 
 ```python run
 import math
@@ -530,10 +440,11 @@ Note: Output: 4 epochs about 373B of 400B read; 16 epochs about 1,059B of 1,600B
 
 <p class="kicker">Repetition · 4</p>
 
-## So aggressive filtering can cost more than it buys.
+## Keep a tenth of the web and you read it ten times.
 
-- FineWeb-Edu and DCLM **drop ~90%** of the web, so a long run repeats the rest.
-- Nemotron-CC keeps more: pages go into **5 quality tiers**, every tier is used, and it ends with **4×** more unique real tokens than DCLM.
+- FineWeb-Edu and DCLM keep roughly a tenth, and the token budget does not shrink with them.
+- So a long run reads the surviving tenth about ten times, and each pass is worth less than the one before.
+- Nemotron-CC keeps more: pages go into **5 quality tiers**, every tier is used, and it ends with **4x** more unique real tokens than DCLM.
 
 <p class="caption">Su et al. 2024, "Nemotron-CC", arXiv 2412.02595 (ACL 2025).</p>
 
@@ -541,42 +452,15 @@ Note: Abstract numbers: +5.6 MMLU over DCLM for the high-quality subset at a 1T-
 
 ---
 
-<p class="kicker">Synthetic data · 1</p>
-
-## Rephrasing the web you have makes pretraining about 3× faster.
-
-<div class="cols">
-<div>
-
-**C4 original**
-
-*"First round on stress at work survey. Answering the questionnaire is voluntary and all answers will be saved anonymously. Please fill in this questionnaire only if you have some work experience, part-or full time."*
-
-</div>
-<div>
-
-**Rephrased by Mistral-7B**
-
-*"In the initial stage of the survey on work-related stress, participation is optional, and all responses will be kept confidential. It is important to note that only those with work experience, whether part-time or full-time, will be able to accurately respond to certain questions."*
-
-</div>
-</div>
-
-Mixed with the originals, rephrasings like this make pretraining on C4 about **3×** faster.
-
-<p class="caption">Maini et al. 2024, "Rephrasing the Web" (WRAP), arXiv 2401.16380. Example: Appendix H, "medium" style, first two sentences.</p>
-
-Note: WRAP (Web Rephrase Augmented Pre-training) has an instruction-following model (lecture 10) rewrite C4 documents in a given style, such as "like Wikipedia" or "as question and answer". Abstract numbers: ~3× faster pretraining on C4, perplexity on Pile subsets better by more than 10% at equal compute, more than 2% zero-shot QA on 13 tasks. The rephraser changes the style and keeps the content. The authors attribute the gain to "(i) style diversity that closely reflects downstream evaluation style, and (ii) higher 'quality' than web-scraped data". Note (i): the rephrased style is closer to benchmark style, so part of the gain is looking like the test. Lineage from my note: phi-1 textbooks (2023) → WRAP → Cosmopedia → Nemotron-CC rephrasing → BeyondWeb (2025, 1–3B rephrasers are enough).
-
----
-
 <!-- .slide: class="divider" data-background-image="assets/babbage.jpg" data-background-size="cover" data-background-position="top" -->
 
 <div class="band">
-<p class="kicker">Part 5</p>
+<p class="kicker">Part 4</p>
 
 ## Mid-training is a data stage.
 </div>
+
+Note: And then? Repeating was about how often. The last lever is order: which mixture you read first, and which you read at the end while the learning rate falls to zero.
 
 ---
 
@@ -608,7 +492,7 @@ Note: Explain the plot: one bar per model, bar length proportional to tokens, on
 
 <p class="kicker">Mid-training · 3</p>
 
-## A short anneal is also a cheap test of a new data source.
+## A short anneal is a cheap test of a new source.
 
 Llama 3 annealed its 50% checkpoint over **40B** tokens with **30%** candidate data, and compared it with the same anneal without the candidate.
 
@@ -618,33 +502,62 @@ Llama 3 annealed its 50% checkpoint over **40B** tokens with **30%** candidate d
 Note: Candidate mix 30% candidate, 70% default. This is the version you can afford on A1: take your trained checkpoint, decay on a mix with the candidate, compare loss on text you did not train on. Olmo 3 did the same at scale, from Wolfe's post: many "microanneals" in parallel to build Dolmino, 100B tokens from a 2.2T pool (pool size from my note) of maths, code, QA, instruction and reasoning data and filtered web; then five rounds of "integration tests" (the full candidate mix, annealed and post-trained); the released mid-trained model is "a merge of two independently-trained models with different seeds". Post-training data types in the mid-training mix are "consistently beneficial". Wolfe, "Notes on Midtraining", defines it as "an intermediate stage between general pretraining and post-training that continues the pretraining process on a more curated data distribution, often by annealing the data mixture toward higher-quality, domain-specific, reasoning, or instruction-like data." TODO: the practical examples in "Notes on Midtraining" are behind the paywall; only the free preview was read.
 
 ---
+<!-- .slide: class="divider" data-background-image="assets/press.jpg" data-background-size="cover" data-background-position="top" -->
 
-<!-- .slide: class="statement" -->
+<div class="band">
+<p class="kicker">Part 5</p>
 
-<div>
-
-# Score every page; throw none away.
+## Score every page, then weight every bucket.
 </div>
 
-Note: The phrase "score, don't filter" comes from RedPajama-v2 onwards. The lineage is on the next slide.
-
+Note: And then? Lecture 6 stopped at a score on every page. A score is not yet a decision: the decision is how often to read each bucket of pages.
 ---
 
 <p class="kicker">Score, don't filter · 1</p>
 
-## The current pipelines keep every document and attach numbers to it.
+## RedPajama-v2 shipped the signals and left the decision open.
 
-- **RedPajama-v2** (2023) ships 30T tokens with 40+ quality signals per document and applies no filter.
+- **RedPajama-v2** (2023) ships over **100T** raw tokens with 40+ quality signals per document, and applies no filter.
 - **Nemotron-CC** (2024) uses all 5 quality tiers and rephrases each tier differently.
-- **Marin Datakit** (Sept 2026) sorts pages into **40 topics × 5 quality bands = 200 buckets** and weights them with ~1,000 small models.
-- The mixture over buckets is the decision; quality is one axis of it.
+- The next two slides are the pipeline that takes this to its end.
+
+<p class="caption">Lineage and numbers from my data curation note; Nemotron-CC: Su et al. 2024, arXiv 2412.02595.</p>
+
+Note: My phrase for RedPajama-v2: "Ship signals, not decisions. The root of the score-don't-filter school." Lecture 6 showed why deleting is irreversible; this part shows what you can do instead once the score exists. The two slides that follow are the closure of the whole lecture: the quality score from lecture 6, the learned mixture from part 2, and the repetition from part 3, in one pipeline.
+
+---
+<p class="kicker">Score, don't filter · 2</p>
+
+## Datakit turns 25 trillion tokens into 200 buckets you can weight.
+
+| step | what it does | tokens left |
+|---|---|---|
+| collect | 152 open datasets, 18.71B documents | 25.25T |
+| dedup | exact, then MinHash over 5-grams, within and across sources | 23.12T |
+| decontaminate | drop pages matching 13-word n-grams of the test sets | 23.11T |
+| bucket | 40 topics by 5 quality bands | 23.11T in 200 buckets |
+
+A page is not deleted for scoring low. It is placed in a bucket, and the bucket gets a weight.
+
+<p class="caption">Held 2026, "Curating 25 Trillion Tokens for LLM Pre-Training", Marin and Open Athena, 11 September 2026.</p>
+
+Note: Every number is the blog's. Dedup "removed 2.33 billion documents (12.5% of the raw data pool) and 2.13 trillion tokens, or 8.4%"; decontamination with exact 13-gram matching and a 50% paragraph threshold removes "another 13.66 billion tokens"; the pool then holds 23.11 trillion available tokens. Topics: spherical k-means to 5,000 regions, merged into 40 topics each holding at least 1% of the data. Bands: a FineWeb-Edu-style scorer, five bands, thresholds calibrated by content type, and the blog's own words are "we use these scores to group data rather than filter it". Watch the units on the dedup row: 12.5% of the documents is 8.4% of the tokens, so do not subtract the percentage from 25.25T.
+
+---
+
+<p class="kicker">Score, don't filter · 3</p>
+
+## A thousand proxy runs pick the weights, and the gain is untested.
+
+- Each proxy is a small model trained on a random mixture of the 200 buckets, budgeted to repeat each bucket as often as the full run would.
+- A regression from bucket weights to score is fitted over 872 released runs, from just over 1,000 in total.
+- The blog compares the winning mixture with proportional sampling up a ladder of larger models, and publishes no result of that comparison yet.
+
+<p class="caption">Held 2026, Marin Datakit. The recipe follows RegMix, and the blog writes that whether the fitted response transfers to larger models "remains to be tested".</p>
 
 TODO: my own take on Datakit.
 
-<p class="caption">Lineage and numbers from my data curation note; Marin: openathena.ai/blog/marin-data-pipeline-overview.</p>
-
-Note: My phrase for RedPajama-v2: "Ship signals, not decisions. The root of the score-don't-filter school." Datakit, from my note: 25.25T tokens, 152 permissively licensed datasets, 18.7B documents, global exact + MinHash dedup, 13-gram decontamination, embeddings clustered to 40 equal-sized topics, a FineWeb-Edu-style scorer for 5 bands, "scored, not filtered", then a RegMix-style swarm of ~1,000 proxy models. This slide ties the lecture together: quality classifier (part 3) + learned mixture (part 2) + repetition-aware (part 4).
-
+Note: Say the limit out loud: this is the newest pipeline in the deck and the only one whose mixture has no published gain. What it does publish is the whole pipeline, the registry and 872 proxy runs, which is more than the closed labs give.
 ---
 
 <!-- .slide: class="statement" -->
@@ -667,7 +580,7 @@ Note: 25 minutes, pairs. The second source can be the pages you cleaned in lectu
 
 ## Your model now trains on a mixture you chose.
 
-<img class="sticker tr sm" src="stickers/gear.png">
+<img class="sticker tr sm" src="stickers/wrench.png">
 
 ```python
 documents = read_documents()
@@ -718,6 +631,7 @@ Keep the document count at 1,258, or n_val changes and the held-out set with it.
 
 - Read Section 4 of Penedo et al. 2024, [The FineWeb Datasets](https://arxiv.org/abs/2406.17557), on FineWeb-Edu.
 - Read Sections 2–3 of Xie et al. 2023, [DoReMi](https://arxiv.org/abs/2305.10429).
+- Read Section 4 of Ye et al. 2024, [Data Mixing Laws](https://arxiv.org/abs/2403.16952), on predicting a mixture's loss before training it.
 - Read Sections 1–4 of Muennighoff et al. 2023, [Scaling Data-Constrained Language Models](https://arxiv.org/abs/2305.16264).
 - Read Graliński and So 2024, [Recipe for Success: Blending Data for Better LLM Pretraining](https://www.snowflake.com/en/blog/engineering/blending-data-for-better-llm-pretraining/), on Snowflake's blog.
 - Read the Dolma 3 and mid-training sections of Wolfe, [Olmo 3 and the Open LLM Renaissance](https://cameronrwolfe.substack.com/p/olmo-3).
