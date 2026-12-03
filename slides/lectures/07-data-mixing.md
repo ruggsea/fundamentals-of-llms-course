@@ -18,7 +18,7 @@
 
 ![FineWeb vs FineWeb-Edu at 1.71B parameters](figures/07_fineweb_edu.png)
 
-MMLU and ARC are multiple-choice exams for models: school and university questions, scored as the share answered right. Lecture 9 takes them apart.
+Lecture 6 ended with a grader that scores every page. This is what that grader is worth at the level of the model. MMLU and ARC are multiple-choice exams for models: school and university questions, scored as the share answered right. Lecture 9 takes them apart.
 <p class="caption">Penedo et al. 2024, "The FineWeb Datasets", arXiv 2406.17557, Section 4. 1.71B model, 350B tokens. Plot: figures/07_fineweb_edu.py.</p>
 
 Note: Explain the plot first: two bars per benchmark, the same model trained twice, once on FineWeb and once on FineWeb-Edu. MMLU is Massive Multitask Language Understanding (57 subjects); ARC is the AI2 Reasoning Challenge (grade-school science). Source: FineWeb paper Section 4: "MMLU score increases from 33% to 37%, a relative improvement of approximately 12%, and ARC score goes from 46% to 57%". The only change is the data: FineWeb-Edu is FineWeb filtered by an educational-quality classifier, keeping roughly the top tenth. Say: architecture tweaks from lecture 4 buy you a point or two; this is four and eleven. Bridge from lecture 6: last week you cleaned the web; today is which documents, from which sources, how often and in what order. Also from the paper: FineWeb-Edu reaches Matrix's final MMLU "with almost 10x fewer tokens" (33.6% at 38B tokens vs ~300B).
@@ -444,7 +444,7 @@ Note: Output: 4 epochs about 373B of 400B read; 16 epochs about 1,059B of 1,600B
 
 - FineWeb-Edu and DCLM keep roughly a tenth, and the token budget does not shrink with them.
 - So a long run reads the surviving tenth about ten times, and each pass is worth less than the one before.
-- Nemotron-CC keeps more: pages go into **5 quality tiers**, every tier is used, and it ends with **4x** more unique real tokens than DCLM.
+- Nemotron-CC keeps more unique text: it uses every quality tier instead of the top one, and ends with **4x** more unique real tokens than DCLM.
 
 <p class="caption">Su et al. 2024, "Nemotron-CC", arXiv 2412.02595 (ACL 2025).</p>
 
@@ -518,8 +518,7 @@ Note: And then? Lecture 6 stopped at a score on every page. A score is not yet a
 ## RedPajama-v2 shipped the signals and left the decision open.
 
 - **RedPajama-v2** (2023) ships over **100T** raw tokens with 40+ quality signals per document, and applies no filter.
-- **Nemotron-CC** (2024) uses all 5 quality tiers and rephrases each tier differently.
-- The next two slides are the pipeline that takes this to its end.
+- The next two slides show what a pipeline does once every page carries a number.
 
 <p class="caption">Lineage and numbers from my data curation note; Nemotron-CC: Su et al. 2024, arXiv 2412.02595.</p>
 
