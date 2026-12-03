@@ -37,9 +37,9 @@ Note: And then? Last week ended with a clean corpus. The corpus is not one thing
 
 ---
 
-<!-- .slide: data-auto-animate -->
+<!-- .slide: data-auto-animate class="roomy" -->
 
-<p class="kicker">Sources and epochs · 1</p>
+<p class="kicker">Sources and shares · 1</p>
 
 ## A mixture says where each of 100 training tokens comes from.
 
@@ -51,9 +51,9 @@ Note: Build this up one line per click. The example is LLaMA 1 (Touvron et al. 2
 
 ---
 
-<!-- .slide: data-auto-animate -->
+<!-- .slide: data-auto-animate class="roomy" -->
 
-<p class="kicker">Sources and epochs · 1</p>
+<p class="kicker">Sources and shares · 1</p>
 
 ## A mixture says where each of 100 training tokens comes from.
 
@@ -69,9 +69,9 @@ Note: Three small sources at the same weight. Ask: which of these three is small
 
 ---
 
-<!-- .slide: data-auto-animate -->
+<!-- .slide: data-auto-animate class="roomy" -->
 
-<p class="kicker">Sources and epochs · 1</p>
+<p class="kicker">Sources and shares · 1</p>
 
 ## A mixture says where each of 100 training tokens comes from.
 
@@ -92,7 +92,7 @@ Note: Touvron et al. 2023, "LLaMA", arXiv 2302.13971, Table 1. 1.4T training tok
 
 ---
 
-<p class="kicker">Sources and epochs · 2</p>
+<p class="kicker">Sources and shares · 2</p>
 
 ## A small source with a big weight gets read more than once.
 
@@ -123,9 +123,9 @@ Note: Epoch counts are LLaMA Table 1. The source sizes in tokens are derived fro
 
 ---
 
-<!-- .slide: data-auto-animate -->
+<!-- .slide: data-auto-animate class="roomy" -->
 
-<p class="kicker">Sources and epochs · 3</p>
+<p class="kicker">Sources and shares · 3</p>
 
 ## You set the weight; the epoch count follows from the source size.
 
@@ -141,13 +141,23 @@ Note: $w_d$ is a share, between 0 and 1. $D$ is the same letter as in lecture 5'
 
 ---
 
-<!-- .slide: data-auto-animate -->
+<!-- .slide: data-auto-animate class="roomy" -->
 
-<p class="kicker">Sources and epochs · 3</p>
+<p class="kicker">Sources and shares · 3</p>
 
 ## You set the weight; the epoch count follows from the source size.
 
 <div data-id="epochs">
+
+$$ \text{tokens drawn}_d = w_d \cdot D $$
+
+</div>
+
+<p class="inwords">In words: Wikipedia's weight 0.045 times D = 1.4T training tokens is 63B tokens drawn from Wikipedia.</p>
+
+Divide by what the source holds and that is the epochs:
+
+<div data-id="epochs-real">
 
 $$ \text{epochs}_d = \frac{w_d \cdot D}{U_d} $$
 
@@ -159,12 +169,13 @@ Note: Upweight a small source and you repeat it. Downweight a big one and you ne
 
 ---
 
-<p class="kicker">Sources and epochs · 4</p>
+<p class="kicker">Sources and shares · 4</p>
 
 ## A few lines turn a mixture into tokens and epochs.
 
 ```python run
 D = 1.4e12                                   # LLaMA 1: 1.4T training tokens
+# 4 of the 7 sources, to keep it short; the other three behave the same way
 mix  = {"web": 0.67, "C4": 0.15, "GitHub": 0.045, "Wikipedia": 0.045}
 size = {"web": 853e9, "C4": 198e9, "GitHub": 98e9, "Wikipedia": 25.7e9}  # U_d
 for d, w in mix.items():
@@ -178,7 +189,7 @@ Note: Sizes in tokens are back-computed from LLaMA's Table 1 epoch column, so th
 
 ---
 
-<p class="kicker">Sources and epochs · 5</p>
+<p class="kicker">Sources and shares · 5</p>
 
 ## The Pile set its weights by hand and repeated the good parts.
 
@@ -195,7 +206,7 @@ Note: Explain the plot: bar length is share of bytes, the label is how many time
 <div class="band">
 <p class="kicker">Part 2</p>
 
-## Small models can pick the weights.
+## A small model can rank the sources.
 </div>
 
 Note: And then? Weights written by hand are guesses. A small model can be made to measure where it is falling behind, source by source, and that measurement can be turned into the weights.
@@ -220,7 +231,7 @@ Note: Quote: "Our final data mix contains roughly 50% of tokens corresponding to
 
 ## DoReMi weights most the domain where a small model lags.
 
-The proxy is a small model whose mixture we tune. The reference is a small model trained once on the default mixture. Both losses are measured on text neither trained on.
+The proxy is a small model whose mixture we tune. The reference is a small model trained once on the default mixture. Both losses are measured per source, on the batches each model is training on.
 
 | domain | proxy's loss | reference loss | behind by |
 |---|---|---|---|
@@ -252,7 +263,7 @@ w = w / w.sum()                                  # weights sum to 1 again
 print({d: round(float(x), 2) for d, x in zip(domains, w)})
 ```
 
-The exponential is the smooth rule: a lag of 0.4 multiplies a weight by 1.5, a lag of 0.1 by 1.1.
+The exponential turns a bigger lag into a bigger boost: a lag of 0.4 multiplies a weight by 1.5, and a lag of 0.1 multiplies it by 1.1.
 
 Note: This is one step of the update in Xie et al. 2023, Section 2, with step size 1 and without the smoothing towards uniform they also apply. TODO: check the step size and smoothing constant against the paper before class. In the real run this happens at every training step of the proxy, and the weights are averaged over the run. Expected output: web 0.41, code 0.31, forum 0.28.
 
@@ -266,7 +277,7 @@ Note: This is one step of the update in Xie et al. 2023, Section 2, with step si
 
 <p class="caption">Xie et al. 2023, "DoReMi", NeurIPS 2023, arXiv 2305.10429, Table 1. 280M proxy. The 8 largest of 22 domains; the other 14 summed. Plot: figures/07_doremi_weights.py.</p>
 
-Note: The full DoReMi recipe: (1) train a small reference model on the default weights; (2) train a small proxy model, and at each step upweight the domains where it lags the reference most (the previous slide's update, which is Group DRO over domains); (3) average the weights over the proxy run; (4) train the big model on those weights and throw the proxy away. Proxy and reference: 280M parameters, main model 8B. No downstream task is used to set the weights. Explain the plot: grey is the default Pile weight per domain, red is what DoReMi learned. Pile-CC goes from 0.11 to 0.61. ArXiv, PubMed Central, USPTO, FreeLaw drop close to zero; YouTube subtitles and PhilPapers go up (inside "other 14"). Say plainly: nobody would have hand-picked this. Caveat: DoReMi's "baseline" column (0.11 for Pile-CC) is computed from the Pile after their tokenisation, which is why it differs from the 18% by bytes on the Pile slide.
+Note: The full DoReMi recipe: (1) train a small reference model on the default weights; (2) train a small proxy model, and at each step upweight the domains where it lags the reference most (the previous slide's update, which is Group DRO over domains); (3) average the weights over the proxy run; (4) train the big model on those weights and throw the proxy away. Proxy and reference: 280M parameters, main model 8B. No downstream task is used to set the weights. Explain the plot: grey is the default Pile weight per domain, red is what DoReMi learned. Pile-CC goes from 0.11 to 0.60. ArXiv, PubMed Central, USPTO, FreeLaw drop close to zero; YouTube subtitles and PhilPapers go up (inside "other 14"). Say plainly: nobody would have hand-picked this. Caveat: DoReMi's "baseline" column (0.11 for Pile-CC) is computed from the Pile after their tokenisation, which is why it differs from the 18% by bytes on the Pile slide.
 
 ---
 
@@ -293,7 +304,7 @@ Note: Read the third bullet as the price. The 2.6x is in training steps, not wal
 
 Each dot is one tiny training run. Fitting a curve through the dots is a regression. The mix at its lowest point is the one you train the real model on.
 
-- 512 runs of a 1M model on 1B tokens, then one 1B model on 25B tokens: the best of **64** candidate 1B models.
+- 512 runs of a 1M model on 1B tokens pick a mix that then beats all **64** candidate 1B models trained on 25B tokens.
 
 <p class="caption">Liu et al., "RegMix", ICLR 2025, arXiv 2407.01492; Ye et al. 2024, "Data Mixing Laws", arXiv 2403.16952, Section 4.2. Toy version with two sources: a pretend loss stands in for training. Plot: figures/07_regmix_toy.py.</p>
 
@@ -309,6 +320,7 @@ Note: RegMix: draw 512 random mixtures, train one 1M-parameter model on each (1B
 - **Aioli** (2024) finds that no existing method consistently beats stratified sampling on average test perplexity, the loss the model puts on text it did not train on.
 - **Held et al.** (2025) find that token-count heuristics are strong baselines.
 - So run a stratified or token-count mix first, and make the learned mix beat it at the target scale.
+- Read the 6.5 points two slides back with this in mind: one result, on five tasks, and not a free win.
 
 <p class="caption">Chen et al., "Aioli", arXiv 2411.05735; Held et al. 2025, arXiv 2501.11747.</p>
 
@@ -341,22 +353,6 @@ Note: And then? Every mixture so far assumed enough clean text to read each sour
 
 ---
 
-<!-- .slide: class="statement" -->
-
-<div>
-<div class="num">40 ×</div>
-
-# Guess: 100B tokens read 40 times are worth how many fresh tokens?
-
-<p>Write a number down. We check it in four slides.</p>
-</div>
-
-Note: Take three guesses from the room. Most will say something between 100B and 4T. The answer (about 1.5T, from Muennighoff et al.'s fit) comes out of the code block four slides on. The next figure deliberately stops its labels at 16 epochs.
-
-<img class="sticker br" src="stickers/manicule-right.png">
-
----
-
 <p class="kicker">Repetition · 1</p>
 
 ## Four epochs are almost as good as fresh data.
@@ -369,7 +365,7 @@ Note: Explain the plot: x is how many times you read the same data; y is how muc
 
 ---
 
-<!-- .slide: data-auto-animate -->
+<!-- .slide: data-auto-animate class="roomy" -->
 
 <p class="kicker">Repetition · 2</p>
 
@@ -387,7 +383,7 @@ Note: $U$ is the number of unique tokens, $R$ the number of repeats after the fi
 
 ---
 
-<!-- .slide: data-auto-animate -->
+<!-- .slide: data-auto-animate class="roomy" -->
 
 <p class="kicker">Repetition · 2</p>
 
@@ -395,11 +391,21 @@ Note: $U$ is the number of unique tokens, $R$ the number of repeats after the fi
 
 <div data-id="repeat">
 
+$$ D' = U + U \cdot R $$
+
+</div>
+
+<p class="inwords">In words: if repeats were free, 100B unique tokens (U) read 4 times, so 3 repeats (R), would be worth 100 + 300 = 400B tokens.</p>
+
+The repeats are not free. Fit the decay to their 400 runs and the same expression gets a ceiling:
+
+<div data-id="repeat-fitted">
+
 $$ D' = U + U \cdot R^* \left(1 - e^{-R/R^*}\right) $$
 
 </div>
 
-<p class="inwords">In words: with R* = 15.4, fitted to their 400 runs, 100B tokens read 4 times are worth about 373B fresh tokens; read 40 times, never more than 100 + 1,540B.</p>
+<p class="inwords">In words: with R* = 15.4, 100B tokens read 4 times are worth about 373B fresh tokens; read 40 times, never more than 100 + 1,540B.</p>
 
 Note: $R^*$ is a constant fitted to their 400 runs, 15.4 (Muennighoff et al. 2023, Eq. 5). For small $R$ the bracket is close to $R/R^*$, so the formula is the dashed line again; for large $R$ it flattens at $U \cdot R^*$ extra. After about 16 epochs a repeated token is worth 1/e, about 37%, of a fresh one.
 
@@ -418,7 +424,7 @@ for epochs in [1, 2, 4, 16, 40]:
     print(f"{epochs:3d} epochs: {epochs*U:5d}B read, worth {worth:5.0f}B fresh")
 ```
 
-Check your guess.
+Forty passes over 100B tokens are worth about 1,500B fresh ones, of the 4,000B read.
 
 Note: Output: 4 epochs about 373B of 400B read; 16 epochs about 1,059B of 1,600B; 40 epochs about 1,518B of 4,000B. Most of the compute of the last 24 epochs is wasted.
 
@@ -429,12 +435,12 @@ Note: Output: 4 epochs about 373B of 400B read; 16 epochs about 1,059B of 1,600B
 ## Keep a tenth of the web and you read it ten times.
 
 - The filters from last week keep roughly a tenth of the web, and the token budget does not shrink with them.
-- So a long run reads the surviving tenth about ten times, and each pass is worth less than the one before.
+- So a long run reads the surviving tenth about ten times, and by the fit on the next slides each pass is worth less than the one before.
 - Nemotron-CC keeps more unique text: it uses every quality tier instead of the top one, and ends with **4x** more unique real tokens than DCLM.
 
 <p class="caption">Su et al. 2024, "Nemotron-CC", arXiv 2412.02595 (ACL 2025).</p>
 
-Note: Abstract numbers: +5.6 MMLU over DCLM for the high-quality subset at a 1T-token horizon; the full 6.3T set (4.4T real, 1.9T synthetic, split from my note) matches DCLM on MMLU with four times more unique real tokens; at 15T the 8B beats Llama 3.1 8B by +5 MMLU, +3.1 ARC-Challenge, +0.5 average on ten tasks. Several classifiers vote to place pages in 20 bins, grouped into 5 tiers (from my note); relaxed heuristic filters for the top tiers. See also Mohri, Duchi and Hashimoto, "A Bitter Lesson for Data Filtering" (arXiv 2605.19407): "with enough compute, the best data filter is no data filter". Aggressive filtering wins at low compute; broad pools win once repetition dominates.
+Note: Scope of the fit: Muennighoff's law is fitted on repeating a whole corpus, and their Appendix Q says a filtered subset needs its own fit. The slide's arithmetic (a tenth read ten times) is not affected; the decay is an extrapolation. Abstract numbers: +5.6 MMLU over DCLM for the high-quality subset at a 1T-token horizon; the full 6.3T set (4.4T real, 1.9T synthetic, split from my note) matches DCLM on MMLU with four times more unique real tokens; at 15T the 8B beats Llama 3.1 8B by +5 MMLU, +3.1 ARC-Challenge, +0.5 average on ten tasks. Several classifiers vote to place pages in 20 bins, grouped into 5 tiers (from my note); relaxed heuristic filters for the top tiers. See also Mohri, Duchi and Hashimoto, "A Bitter Lesson for Data Filtering" (arXiv 2605.19407): "with enough compute, the best data filter is no data filter". Aggressive filtering wins at low compute; broad pools win once repetition dominates.
 
 ---
 
@@ -456,7 +462,7 @@ Note: And then? Repeating was about how often. The last lever is order: which mi
 
 <img class="fig sm" src="figures/07_anneal.png" alt="Learning rate with the annealing phase shaded">
 
-Llama 3 calls the last stretch annealing. Lecture 5 called the same falling learning rate the cooldown. From here on it is annealing.
+Llama 3 calls the last stretch annealing. Lecture 5 called the same falling learning rate the cooldown. This deck says annealing from here on.
 
 <p class="caption">Llama Team 2024, arXiv 2407.21783, Sections 3.1.3 and 3.4.3. Schematic; the anneal is drawn wider than its share. Plot: figures/07_anneal.py.</p>
 
@@ -505,9 +511,9 @@ Note: And then? Lecture 6 stopped at a score on every page. A score is not yet a
 ## RedPajama-v2 shipped the signals and left the decision open.
 
 - **RedPajama-v2** (2023) ships over **100T** raw tokens with 40+ quality signals per document, and applies no filter.
-- The next two slides show what a pipeline does once every page carries a number.
+- A score on every page still leaves open how often to read each bucket.
 
-<p class="caption">Lineage and numbers from my data curation note; Nemotron-CC: Su et al. 2024, arXiv 2412.02595.</p>
+<p class="caption">Weber et al. 2024, "RedPajama: an Open Dataset for Training Large Language Models", arXiv 2411.12372, on v2.</p>
 
 Note: My phrase for RedPajama-v2: "Ship signals, not decisions. The root of the score-don't-filter school." Lecture 6 showed why deleting is irreversible; this part shows what you can do instead once the score exists. The two slides that follow are the closure of the whole lecture: the quality score from lecture 6, the learned mixture from part 2, and the repetition from part 3, in one pipeline.
 
@@ -547,55 +553,6 @@ Note: Say the limit out loud: this is the newest pipeline in the deck and the on
 
 ---
 
-<!-- .slide: class="statement" -->
-
-<div>
-<div class="num">2 runs</div>
-
-# Now you: change the mixture, keep the held-out stories.
-
-<p>Same token budget, two corpora. Compare held-out bits per byte.</p>
-</div>
-
-Note: 25 minutes, pairs. The second source can be the pages you cleaned in lecture 6. Each run is 3 minutes on a laptop CPU with the default config. Both runs report n=1; say so next to every number. TODO: decide whether this is a class exercise or part of A1.
-
-<img class="sticker br" src="stickers/manicule-right.png">
-
----
-
-<p class="kicker">Lab</p>
-
-## Your model now trains on a mixture you chose.
-
-<img class="sticker tr sm" src="stickers/wrench.png">
-
-```python
-documents = read_documents()
-n_val = len(documents) // 10                     # the last 10% of stories are held out
-splits = {"train": documents[:-n_val], "val": documents[-n_val:]}
-for split, docs in splits.items():
-    ids = encode_documents(docs, merges)
-    ids.tofile(f"data/{split}.bin")
-```
-
-<pre class="output fragment">train: 1133 documents, 239,791 tokens, 890,183 bytes, 3.71 bytes per token
-val: 125 documents, 23,934 tokens, 89,916 bytes, 3.76 bytes per token</pre>
-
-The mixture is whatever sits in the first 1,133 documents of `data/tiny.txt`.
-
-Note: From code/data.py (the `__main__` block, using `read_documents` and `encode_documents`). The output is the README's real run on TinyStories. There is no mixture switch in the code: you change the mixture by changing the file. The commands, from code/:
-
-    python data.py && python train.py --out runs/tiny
-    cp data/tiny.txt data/tiny_original.txt
-    # edit data/tiny.txt: replace some of the first 1,133 stories with your own documents,
-    # separated by <|endoftext|>; keep 1,258 documents in total and the last 125 unchanged
-    python data.py && python train.py --out runs/mix
-    python eval.py runs/tiny/ckpt.pt runs/mix/ckpt.pt
-
-Keep the document count at 1,258, or n_val changes and the held-out set with it. Do not rerun tokenizer.py, so both runs share a tokenizer and val.bin is byte-for-byte the same. train.py prints the epochs of the training set: that is part 1's epoch count for your mix. Both runs are n=1. The eval line to compare is "held-out bits per byte".
-
----
-
 <!-- .slide: class="title" -->
 
 <div class="text">
@@ -603,7 +560,7 @@ Keep the document count at 1,258, or n_val changes and the held-out set with it.
 
 # Inference
 
-<p class="tagline">A1 leaderboard results, then why decoding waits on memory.</p>
+<p class="tagline">A1 leaderboard results come first, then why decoding waits on memory.</p>
 <p class="kicker">A1 due before class · Note the room change: SR 15.05 · Thursday 15:15</p>
 </div>
 <div class="pic" style="background-image:url(assets/luyken.jpg)"></div>
@@ -612,7 +569,7 @@ Keep the document count at 1,258, or n_val changes and the held-out set with it.
 
 <p class="kicker">Reading</p>
 
-## Reading for this week.
+## Read these sources on data mixing this week.
 
 <img class="sticker br sm" src="stickers/owl.png">
 
