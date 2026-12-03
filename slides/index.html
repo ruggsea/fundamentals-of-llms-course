@@ -53,7 +53,7 @@ python3 -m http.server 8765</code></pre>
               // optional "extra": [{label, href}] in decks.json, e.g. a guest session's own slides
               (d.extra ? `<p class="extra">${d.extra.map(x => `<a href="${x.href}">${x.label}</a>`).join(' · ')}</p>` : '') +
               `</li>`).join('') +
-          `</ol><p class="sub"><a href="https://github.com/ruggsea/fundamentals-of-llms-course">Course repository</a></p></main>`;
+          `</ol><p class="sub"><a href="https://github.com/ruggsea/fundamentals-of-llms-course">Course repository</a> · <a href="PRESENTING.md">Notes on a second screen</a></p></main>`;
       });
       throw new Error('index page');   // stop the slideshow setup below
     }
