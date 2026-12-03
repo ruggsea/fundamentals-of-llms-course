@@ -12,20 +12,7 @@
 
 ---
 
-<p class="kicker">Where we are · 1</p>
-
-## Change only the data and MMLU moves from 33 to 37.
-
-![FineWeb vs FineWeb-Edu at 1.71B parameters](figures/07_fineweb_edu.png)
-
-Lecture 6 ended with a grader that scores every page. This is what that grader is worth at the level of the model. MMLU and ARC are multiple-choice exams for models: school and university questions, scored as the share answered right. Lecture 9 takes them apart.
-<p class="caption">Penedo et al. 2024, "The FineWeb Datasets", arXiv 2406.17557, Section 4. 1.71B model, 350B tokens. Plot: figures/07_fineweb_edu.py.</p>
-
-Note: Explain the plot first: two bars per benchmark, the same model trained twice, once on FineWeb and once on FineWeb-Edu. MMLU is Massive Multitask Language Understanding (57 subjects); ARC is the AI2 Reasoning Challenge (grade-school science). Source: FineWeb paper Section 4: "MMLU score increases from 33% to 37%, a relative improvement of approximately 12%, and ARC score goes from 46% to 57%". The only change is the data: FineWeb-Edu is FineWeb filtered by an educational-quality classifier, keeping roughly the top tenth. Say: architecture tweaks from lecture 4 buy you a point or two; this is four and eleven. Bridge from lecture 6: last week you cleaned the web; today is which documents, from which sources, how often and in what order. Also from the paper: FineWeb-Edu reaches Matrix's final MMLU "with almost 10x fewer tokens" (33.6% at 38B tokens vs ~300B).
-
----
-
-<p class="kicker">Where we are · 2</p>
+<p class="kicker">Where we are</p>
 
 ## Meta says the Llama 3 gains came from data and scale.
 
@@ -442,7 +429,7 @@ Note: Output: 4 epochs about 373B of 400B read; 16 epochs about 1,059B of 1,600B
 
 ## Keep a tenth of the web and you read it ten times.
 
-- FineWeb-Edu and DCLM keep roughly a tenth, and the token budget does not shrink with them.
+- The filters from last week keep roughly a tenth of the web, and the token budget does not shrink with them.
 - So a long run reads the surviving tenth about ten times, and each pass is worth less than the one before.
 - Nemotron-CC keeps more unique text: it uses every quality tier instead of the top one, and ends with **4x** more unique real tokens than DCLM.
 
@@ -628,7 +615,7 @@ Keep the document count at 1,258, or n_val changes and the held-out set with it.
 
 <img class="sticker br sm" src="stickers/owl.png">
 
-- Read Section 4 of Penedo et al. 2024, [The FineWeb Datasets](https://arxiv.org/abs/2406.17557), on FineWeb-Edu.
+- Read Liu et al. 2024, [RegMix](https://arxiv.org/abs/2407.01492), on turning the mixture into a regression.
 - Read Sections 2–3 of Xie et al. 2023, [DoReMi](https://arxiv.org/abs/2305.10429).
 - Read Section 4 of Ye et al. 2024, [Data Mixing Laws](https://arxiv.org/abs/2403.16952), on predicting a mixture's loss before training it.
 - Read Sections 1–4 of Muennighoff et al. 2023, [Scaling Data-Constrained Language Models](https://arxiv.org/abs/2305.16264).
