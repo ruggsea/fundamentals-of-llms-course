@@ -580,4 +580,4 @@ Note: Say the limit out loud: this is the newest pipeline in the deck and the on
 - Read the Dolma 3 and mid-training sections of Wolfe, [Olmo 3 and the Open LLM Renaissance](https://cameronrwolfe.substack.com/p/olmo-3).
 - If you want more, read Magnusson et al. 2025, [DataDecide](https://arxiv.org/abs/2504.11393).
 
-Note: If they read one thing: FineWeb Section 4, it is eight pages and every number in it is ablated.
+Note: If they read one thing: DoReMi Sections 2 and 3. Section 2 is the mechanism, Section 3 is what it bought.
