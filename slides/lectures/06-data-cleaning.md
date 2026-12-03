@@ -631,7 +631,7 @@ Note: Kargaran, Imani, Yvon and Schütze, Findings of EMNLP 2023, arXiv 2310.162
 
 <p class="shape">in RefinedWeb about half the documents go at this step alone</p>
 
-Note: C4: "probability of at least 0.99" (Raffel et al. 2019, Section 2.2). RefinedWeb Section 3.1 and FineWeb Section 3.3: 0.65. Dolma: 0.5 (Soldaini et al. 2024, Section 5). FineWeb-2 sets a threshold for each language from that language's own statistics. Common Crawl writes CLD2's guess into each WET record. Another option for about 200 languages is OpenLID (Burchell et al. 2023). TODO: check the release years of langdetect (Shuyo, 2010) and CLD2/CLD3 before class. RefinedWeb Fig. 2 caption: "around 50% of documents are discarded for not being English".
+Note: C4: "probability of at least 0.99" (Raffel et al. 2019, Section 2.2). RefinedWeb Section 3.1 and FineWeb Section 3.3: 0.65. Dolma: 0.5 (Soldaini et al. 2024, Section 5). FineWeb-2 sets a threshold for each language from that language's own statistics. Common Crawl writes CLD2's guess into each WET record. Another option for about 200 languages is OpenLID (Burchell et al. 2023). RefinedWeb Fig. 2 caption: "around 50% of documents are discarded for not being English".
 
 ---
 

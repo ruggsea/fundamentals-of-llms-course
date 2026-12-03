@@ -71,7 +71,7 @@ Note: The famous list from the video: "Why do LLMs struggle with spelling? Rever
 
 </div>
 
-Note: Let the room guess the piece count before the fragment. Pieces from tiktoken, decode_single_token_bytes per id: [b'Hello', b',', b' \xf0\x9f\x8c', b'\x8d', b'!', b' ', b'\xe4\xbd\xa0\xe5\xa5\xbd', b'!']. o200k_base is OpenAI's 2024 encoding for GPT-4o. TODO: decide whether to also show the id list today.
+Note: Let the room guess the piece count before the fragment. Pieces from tiktoken, decode_single_token_bytes per id: [b'Hello', b',', b' \xf0\x9f\x8c', b'\x8d', b'!', b' ', b'\xe4\xbd\xa0\xe5\xa5\xbd', b'!']. o200k_base is OpenAI's 2024 encoding for GPT-4o.
 
 ---
 
@@ -365,7 +365,7 @@ Note: One row per click if the room is slow; the pattern is GPT-2's, in the tidi
 
 <p class="source"><a target="_blank" href="https://www.youtube.com/watch?v=zduSFxRajkE">Karpathy · Let's build the GPT Tokenizer</a>, tiktoken section</p>
 
-Note: fast.ai/Karpathy: o200k_base adds (?i:...) for contractions, digit-grouping (he says runs of 3), tightened whitespace/newline handling, 100,000 merges target ("200k vocab"). GPT-2 numbers: 50,257. The 12 % is our own figure two slides on: Pinocchio bytes/token 1.59 on GPT-2, 1.54 on cl100k, 1.41 on o200k (figures/02_tiktoken_languages.py). TODO: verify the digit-run width (2 or 3) before stating it as fact.
+Note: fast.ai/Karpathy: o200k_base adds (?i:...) for contractions, digit-grouping (he says runs of 3), tightened whitespace/newline handling, 100,000 merges target ("200k vocab"). GPT-2 numbers: 50,257. The 12 % is our own figure two slides on: Pinocchio bytes/token 1.59 on GPT-2, 1.54 on cl100k, 1.41 on o200k (figures/02_tiktoken_languages.py). The o200k pattern groups digits with \p{N}{1,3}, so runs of up to three (tiktoken_ext/openai_public.py).
 
 ---
 
@@ -415,7 +415,7 @@ Note: Written in plain text, not inline code, so the ligature bug (design.md, de
 
 </div>
 
-Note: Interactive slide, the "real model surprises the room" moment of this deck. The engine loads slides/assets/tokenizer_merges.json (exported from code/data/tokenizer.json), replays the merges in order, and shows the pieces. Good things to try: "Ciao, come stai?" (Italian splits), "2 + 2 = 4", a spelling mistake, the longest German word you know. The old slides had figures for all of this; now the room makes their own. TODO: if the projector machine is offline, this slide is still fine (no CDN needed, the json is local; but the run-blocks above need Pyodide).
+Note: Interactive slide, the "real model surprises the room" moment of this deck. The engine loads slides/assets/tokenizer_merges.json (exported from code/data/tokenizer.json), replays the merges in order, and shows the pieces. Good things to try: "Ciao, come stai?" (Italian splits), "2 + 2 = 4", a spelling mistake, the longest German word you know. The old slides had figures for all of this; now the room makes their own. This slide needs no network, since the merges file is local; the run-blocks above need Pyodide.
 
 ---
 

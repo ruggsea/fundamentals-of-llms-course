@@ -121,7 +121,7 @@ Note: Deregistration stays open in UNIGRAZonline for anyone who wants out. The D
 - The allowance for graded runs will be announced.
 - Please do things on time.
 
-Note: The node is Hydra, partition idealab_cs2; accounts come from the list on the previous slide. The allowance waits on the HPC team's answer. TODO: chase the GPU cap before A1 opens.
+Note: The node is Hydra, partition idealab_cs2; accounts come from the list on the previous slide. The allowance waits on the HPC team's answer.
 
 ---
 
@@ -195,7 +195,7 @@ Note: Say by voice: Twitter used to be the place to be for this field, and it is
 <p class="caption">27 symbols: the letters A to Z and the space (␣).</p>
 </div>
 
-Note: Live game. Click a key or type: a wrong letter counts an attempt, the right letter commits and the cursor moves on; the number under each letter is the attempts it took, and the big number is the running average of guesses per letter. Entropy averages log2 of the attempts (Shannon 1951, section 6 style; an upper-bound estimate, say it is rough). The first letter is given: one attempt, zero bits. The target text is the Frankenstein line by default; set your own by adding &gg=YOUR+TEXT to the deck URL before class, the room never sees it. TODO: pick a passage of about 100 letters the students will not know. Backspace undoes the last letter; while this slide is up, letters and space type guesses and the arrows still move slides.
+Note: Live game. Click a key or type: a wrong letter counts an attempt, the right letter commits and the cursor moves on; the number under each letter is the attempts it took, and the big number is the running average of guesses per letter. Entropy averages log2 of the attempts (Shannon 1951, section 6 style; an upper-bound estimate, say it is rough). The first letter is given: one attempt, zero bits. The target text is the Frankenstein line by default; set your own by adding &gg=YOUR+TEXT to the deck URL before class, the room never sees it. Backspace undoes the last letter; while this slide is up, letters and space type guesses and the arrows still move slides.
 
 <img class="sticker br" src="stickers/manicule-right.png">
 
@@ -613,7 +613,7 @@ for step, nats in [(0, 11.42), (5720, 3.31)]:
 
 <p class="inwords">At step 0 my 125M-parameter model was as unsure as choosing among 91,000 options, more than its whole vocabulary, because a freshly initialised model is not even uniform. After 5,720 steps it was as unsure as choosing among 27. Same numbers as the loss curve on the course cover.</p>
 
-Note: Press run. The two loss values are the first and last points of my FineWeb run (slides/assets/loss_curves.json, run fineweb_r000_seed1_125m). TODO: confirm the vocabulary size of that run so the "more than its whole vocabulary" line has the exact number. Perplexity in nats is e to the loss; in bits it is 2 to the loss; they agree because the unit conversion is built in. Assignment 1 will rank you by a close relative of this number, bits per byte, for a reason lecture 2 explains: your tokenizers will differ, and a bit per token is not comparable across tokenizers.
+Note: Press run. The two loss values are the first and last points of my FineWeb run (slides/assets/loss_curves.json, run fineweb_r000_seed1_125m). Perplexity in nats is e to the loss; in bits it is 2 to the loss; they agree because the unit conversion is built in. Assignment 1 will rank you by a close relative of this number, bits per byte, for a reason lecture 2 explains: your tokenizers will differ, and a bit per token is not comparable across tokenizers.
 
 ---
 
@@ -772,7 +772,7 @@ Humans still win: 79 of 102 against 45 of 101.
 
 <p class="source"><a target="_blank" href="https://www.princeton.edu/~wbialek/rome/refs/shannon_51.pdf">Shannon 1951 · Prediction and Entropy of Printed English</a>, §3</p>
 
-Note: Script: figures/01_model_guesses.py. Shannon counts 102 symbols in the motorcycle line; our copy of it has 101. TODO: verify which symbol his count includes (probably a final space). The model ranks the 27 symbols by how often they followed the previous four letters in the four training novels and guesses in that order. With 2 letters of context it gets 13 of 48 and 37 of 101. Its misses are at word starts: the B of BENEVOLENT took it 14 guesses, the G of GOOD 19, the M of MISERY 16. Fill the first row from the board.
+Note: Script: figures/01_model_guesses.py. Shannon counts 102 symbols in the motorcycle line; our copy of it has 101. The model ranks the 27 symbols by how often they followed the previous four letters in the four training novels and guesses in that order. With 2 letters of context it gets 13 of 48 and 37 of 101. Its misses are at word starts: the B of BENEVOLENT took it 14 guesses, the G of GOOD 19, the M of MISERY 16. Fill the first row from the board.
 
 ---
 
@@ -969,7 +969,7 @@ Note: The nudge is gradient descent; lecture 5. Wolfe, "Language Model Training 
 </div>
 <div class="pic" style="background-image:url(assets/semaphore.jpg)"></div>
 
-Note: Ask them to bring a laptop with Python 3.11 or newer. TODO: confirm the Python version we support.
+Note: Ask them to bring a laptop with Python 3.11 or newer.
 
 ---
 
