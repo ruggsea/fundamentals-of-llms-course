@@ -265,7 +265,7 @@ print({d: round(float(x), 2) for d, x in zip(domains, w)})
 
 The exponential turns a bigger lag into a bigger boost: a lag of 0.4 multiplies a weight by 1.5, and a lag of 0.1 multiplies it by 1.1.
 
-Note: This is one step of the update in Xie et al. 2023, Section 2, with step size 1 and without the smoothing towards uniform they also apply. TODO: check the step size and smoothing constant against the paper before class. In the real run this happens at every training step of the proxy, and the weights are averaged over the run. Expected output: web 0.41, code 0.31, forum 0.28.
+Note: This is one step of the update in Xie et al. 2023, Section 2, with step size 1 and without the smoothing towards uniform they also apply. The paper's own settings are step size 1 and smoothing towards uniform 1e-3 (Algorithm 1). In the real run this happens at every training step of the proxy, and the weights are averaged over the run. Expected output: web 0.41, code 0.31, forum 0.28.
 
 ---
 
@@ -491,7 +491,7 @@ Llama 3 annealed its 50% checkpoint over **40B** tokens with **30%** candidate d
 > Using annealing to evaluate new data sources is more efficient than performing scaling law experiments for every small dataset.
 > <cite>Llama Team 2024, Section 3.1.3</cite>
 
-Note: Candidate mix 30% candidate, 70% default. This is the version you can afford on A1: take your trained checkpoint, decay on a mix with the candidate, compare loss on text you did not train on. Olmo 3 did the same at scale, from Wolfe's post: many "microanneals" in parallel to build Dolmino, 100B tokens from a 2.2T pool (pool size from my note) of maths, code, QA, instruction and reasoning data and filtered web; then five rounds of "integration tests" (the full candidate mix, annealed and post-trained); the released mid-trained model is "a merge of two independently-trained models with different seeds". Post-training data types in the mid-training mix are "consistently beneficial". Wolfe, "Notes on Midtraining", defines it as "an intermediate stage between general pretraining and post-training that continues the pretraining process on a more curated data distribution, often by annealing the data mixture toward higher-quality, domain-specific, reasoning, or instruction-like data." TODO: the practical examples in "Notes on Midtraining" are behind the paywall; only the free preview was read.
+Note: Candidate mix 30% candidate, 70% default. This is the version you can afford on A1: take your trained checkpoint, decay on a mix with the candidate, compare loss on text you did not train on. Olmo 3 did the same at scale, from Wolfe's post: many "microanneals" in parallel to build Dolmino, 100B tokens from a 2.2T pool (pool size from my note) of maths, code, QA, instruction and reasoning data and filtered web; then five rounds of "integration tests" (the full candidate mix, annealed and post-trained); the released mid-trained model is "a merge of two independently-trained models with different seeds". Post-training data types in the mid-training mix are "consistently beneficial". Wolfe, "Notes on Midtraining", defines it as "an intermediate stage between general pretraining and post-training that continues the pretraining process on a more curated data distribution, often by annealing the data mixture toward higher-quality, domain-specific, reasoning, or instruction-like data." The practical examples in "Notes on Midtraining" sit behind a paywall; only the free preview was read.
 
 ---
 <!-- .slide: class="divider" data-background-image="assets/press.jpg" data-background-size="cover" data-background-position="top" -->
@@ -547,7 +547,6 @@ Note: Every number is the blog's. Dedup "removed 2.33 billion documents (12.5% o
 
 <p class="caption">Held 2026, Marin Datakit. The recipe follows RegMix, and the blog writes that whether the fitted response transfers to larger models "remains to be tested".</p>
 
-TODO: my own take on Datakit.
 
 Note: Say the limit out loud: this is the newest pipeline in the deck and the only one whose mixture has no published gain. What it does publish is the whole pipeline, the registry and 872 proxy runs, which is more than the closed labs give.
 
