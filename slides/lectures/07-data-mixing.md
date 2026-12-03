@@ -19,7 +19,7 @@
 > Llama 3 uses a standard, dense Transformer architecture. It does not deviate significantly from Llama and Llama 2 in terms of model architecture; our performance gains are primarily driven by improvements in data quality and diversity as well as by increased training scale.
 > <cite>Llama Team, "The Llama 3 Herd of Models", 2024, Section 3.2</cite>
 
-<p class="caption">One line below the quote, in a smaller size: taken on trust, because Meta published no ablation that separates data from scale.</p>
+<p class="caption">Taken on trust: Meta published no ablation that separates data from scale.</p>
 
 Note: Quote verbatim from arXiv 2407.21783, Section 3.2 (first paragraph). Taken on trust: this is Meta's own attribution; they did not publish an ablation that separates data from scale.
 
@@ -289,12 +289,11 @@ Note: Read the third bullet as the price. The 2.6x is in training steps, not wal
 
 ## RegMix fits a curve through hundreds of tiny training runs.
 
-![A toy RegMix: 16 runs and a fitted curve](figures/07_regmix_toy.png)
+<img class="fig sm" src="figures/07_regmix_toy.png" alt="A toy RegMix: 16 runs and a fitted curve">
 
 Each dot is one tiny training run. Fitting a curve through the dots is a regression. The mix at its lowest point is the one you train the real model on.
 
 - 512 runs of a 1M model on 1B tokens, then one 1B model on 25B tokens: the best of **64** candidate 1B models.
-- At the target scale, a law fitted on 70M runs reaches the default mixture's loss in **73%** of the steps (Ye et al. 2024).
 
 <p class="caption">Liu et al., "RegMix", ICLR 2025, arXiv 2407.01492; Ye et al. 2024, "Data Mixing Laws", arXiv 2403.16952, Section 4.2. Toy version with two sources: a pretend loss stands in for training. Plot: figures/07_regmix_toy.py.</p>
 
@@ -455,7 +454,7 @@ Note: And then? Repeating was about how often. The last lever is order: which mi
 
 ## Llama 3 ends pretraining by annealing on its best data.
 
-![Learning rate with the annealing phase shaded](figures/07_anneal.png)
+<img class="fig sm" src="figures/07_anneal.png" alt="Learning rate with the annealing phase shaded">
 
 Llama 3 calls the last stretch annealing. Lecture 5 called the same falling learning rate the cooldown. From here on it is annealing.
 
@@ -498,6 +497,7 @@ Note: Candidate mix 30% candidate, 70% default. This is the version you can affo
 </div>
 
 Note: And then? Lecture 6 stopped at a score on every page. A score is not yet a decision: the decision is how often to read each bucket of pages.
+
 ---
 
 <p class="kicker">Score, don't filter · 1</p>
@@ -544,6 +544,7 @@ Note: Every number is the blog's. Dedup "removed 2.33 billion documents (12.5% o
 TODO: my own take on Datakit.
 
 Note: Say the limit out loud: this is the newest pipeline in the deck and the only one whose mixture has no published gain. What it does publish is the whole pipeline, the registry and 872 proxy runs, which is more than the closed labs give.
+
 ---
 
 <!-- .slide: class="statement" -->

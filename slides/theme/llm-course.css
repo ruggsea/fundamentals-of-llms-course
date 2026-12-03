@@ -95,6 +95,10 @@
 .reveal img.fig { display: block; margin: 0.1em auto;
   width: auto !important; height: auto !important; max-width: 100% !important; max-height: 70vh !important;
   object-fit: contain; }   /* never stretched: width AND height auto */
+
+/* optional size steps for a figure that shares the slide with text */
+.reveal img.fig.sm { max-height: 32vh !important; }
+.reveal img.fig.md { max-height: 44vh !important; }
 .reveal img { border: 0; box-shadow: none; background: none; margin: 0;
   width: auto !important; height: auto !important; max-height: 600px !important; max-width: 100% !important;
   object-fit: contain; }
