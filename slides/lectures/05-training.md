@@ -1,7 +1,7 @@
 <!-- .slide: class="title" -->
 
 <div class="text">
-<p class="kicker">Advanced Machine Learning · Lecture 5 · 12 Nov 2026</p>
+<p class="kicker">Advanced Machine Learning · Lecture 5 · 12 & 19 Nov 2026</p>
 
 # Training it
 
@@ -788,7 +788,7 @@ Note: The whole lecture on one picture. Examples stacked into a batch; the model
 <!-- .slide: class="title" -->
 
 <div class="text">
-<p class="kicker">Next week · 19 Nov</p>
+<p class="kicker">Next week · 26 Nov</p>
 
 # Cleaning the web
 

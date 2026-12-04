@@ -505,7 +505,7 @@ Note: Toy numbers, made up to show the arithmetic. A has the bigger vocabulary, 
 <!-- .slide: class="title" -->
 
 <div class="text">
-<p class="kicker">Next week · 22 October</p>
+<p class="kicker">Next week · 29 October</p>
 
 # Attention, by hand
 
