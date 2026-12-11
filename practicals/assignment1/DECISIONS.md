@@ -70,12 +70,41 @@ Much of this goes straight into the report.
 
 ## Training setup
 
-- **Cluster and GPU** (open): course default is one RTX 2080 Ti on GSC (6 h limit).
-  Option: other cluster with A40 48 GB, expected roughly 2–3× faster in float32.
-  Use 1 GPU per run; with 2 GPUs, run baseline and variant in parallel.
-- **Precision** (leaning float32): matches the course default. bfloat16 autocast would be
-  much faster on A40/H100, with a quality difference expected within run-to-run noise.
-  Must pass `--precision` explicitly: the trainer defaults to bfloat16 on capable GPUs.
+- **Cluster and GPU** (decided, 10 Dec): the institute cluster's `nvidiaA40` partition,
+  one A40 (48 GB) per run, baseline and variant in parallel on node kcs-cc-202
+  (jobs 10710, 10711). The course default (RTX 2080 Ti on GSC, 6 h limit) was not needed.
+  Submitted with `a40.sbatch`, a local copy of `train.sbatch` (cluster only, not committed):
+  partition `nvidiaA40`, `--gres=gpu:A40:1`, no account/nodelist, 12 h limit; rest unchanged.
+- **Precision** (decided): float32, as in the course default. bfloat16 would be about 2×
+  faster but isn't needed at ~4 h per run. Passed explicitly because the trainer defaults
+  to bfloat16 on capable GPUs.
+- **Timing test** (`runs/a1-timing`, 300 steps): about 0.39 s/step training + ~48 s per
+  evaluation → full run ≈ 30,518 × 0.39 s + 31 evals ≈ 3.7 h (worst case ~5 h).
+  Sanity: 27,795,968 params; val 8.42 → 6.03 after 300 steps; LR ended at 10% of peak.
+- **Second seed for both conditions** (decided 10 Dec, before any final result): two A40s
+  were free, so `runs/a1-baseline-s26` (job 10712) and `runs/a1-variant-s26` (p = 2, job
+  10713) run with `--seed 26`. This replaces the earlier plan "p = 0.5 if a GPU is spare":
+  2 seeds × 2 conditions replicate the main result and give a baseline-vs-baseline noise
+  scale to compare the p = 2 gap against. p = 0.5 was within noise of the baseline on the
+  laptop, so a single final run of it would add little. Hand-in models stay seed 0.
+- **Effect threshold** (decided 10 Dec, before final results): call a final val_bpb gap
+  between conditions an effect only if it is clearly larger than the gap between the two
+  baseline seeds (a rough check with 2 seeds, not a significance test; per-token paired
+  differences add evidence). Step 1000 for reference: baseline s0 1.8158, s26 1.8217
+  (seed gap 0.006), p = 2 s0 1.8723 (+0.057). Early gaps may shrink as the LR decays.
+- **Final results** (11 Dec; all 4 runs reached step 30518 / 500,006,912 tokens, ~3.58 h each):
+
+  | val_bpb (val_loss) | seed 0 | seed 26 | seed gap |
+  |---|---|---|---|
+  | baseline | 1.3404 (3.2487) | 1.3417 (3.2517) | 0.0012 |
+  | p = 2 | 1.3872 (3.3620) | 1.3897 (3.3681) | 0.0025 |
+  | p = 2 − baseline | +0.0468 | +0.0480 | |
+
+  p = 2 costs ≈ 0.047 bpb (≈ 3.5%), 20–40× the seed gap: an effect by the threshold above,
+  in the predicted direction. The gap did not shrink late as guessed: 0.057 (step 1000),
+  0.040 (6000), 0.046 (22000), 0.047 (end). Hypothesis to check per token: losses spread
+  out as the model improves (variant train M₂ − val M₁: 0.53 → 0.63), so the L-proportional
+  weights get more uneven late in training. Hand-in models: seed 0.
 - **Same GPU type and precision for both runs** (decided). Otherwise hardware or rounding
   differences mix into the ablation result.
 

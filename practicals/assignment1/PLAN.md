@@ -33,15 +33,16 @@ Deadline **Sun 13 Dec 2026, 23:59**. Interview 16–18 Dec. Tick items as they'r
 - [x] `laptop.json` run: loss decreases, look at metrics and a generated sample (`runs/laptop-baseline`: val 8.34 → 6.73, bpb 2.74, beats unigram 7.50; 45 s CPU)
 
 ## 4. Final baseline
-- [ ] Decide cluster, GPU and precision (see DECISIONS.md)
+- [x] Decide cluster, GPU and precision: A40 (`nvidiaA40`), float32, 1 GPU per run (DECISIONS.md)
 - [x] Encode final data → `data/a1/final` on the cluster (10 Dec, login node, `/tmp` then copied; tokenizer 09a5f524…, train.bin d34128d1…, val.bin aa3f9c20…, all match meta.json)
-- [ ] Short timing test on the GPU
-- [ ] Train `runs/a1-baseline`; last line of `metrics.jsonl`: `step: 30518`, `tokens: 500006912`
+- [x] Short timing test on the GPU (`runs/a1-timing`: ~0.39 s/step, ≈ 3.7 h per full run)
+- [x] Train `runs/a1-baseline` (job 10710, val_bpb 1.3404); last line of `metrics.jsonl`: `step: 30518`, `tokens: 500006912`
 
 ## 5. Modification
 - [x] Choose it, write down the expected effect *before* training (power-mean loss, p = 2; DECISIONS.md)
 - [x] Implement and test it on the laptop config (`--loss-power`; 2 seeds × p ∈ {0.5, 1, 2})
-- [ ] Train `runs/a1-variant` (same GPU type, precision, seed, data)
+- [x] Train `runs/a1-variant` (job 10711, `--loss-power 2.0`, val_bpb 1.3872) (same GPU type, precision, seed, data)
+- [x] Extra seed (jobs 10712/10713; baseline 1.3417, p = 2 1.3897): `runs/a1-baseline-s26`, `runs/a1-variant-s26` (`--seed 26`), for the noise estimate
 
 ## 6. Tests, comparison, hand-in
 - [ ] Three tests in `test_student.py`, each with: bug it catches, what it misses
