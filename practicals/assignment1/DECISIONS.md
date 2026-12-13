@@ -105,6 +105,52 @@ Much of this goes straight into the report.
   0.040 (6000), 0.046 (22000), 0.047 (end). Hypothesis to check per token: losses spread
   out as the model improves (variant train M₂ − val M₁: 0.53 → 0.63), so the L-proportional
   weights get more uneven late in training. Hand-in models: seed 0.
+- **Difficulty deciles for the report: cross-seed** (decided 11 Dec). Tokens are grouped by
+  the loss of the baseline trained with the *other* seed (seed-0 comparison grouped by
+  baseline-s26, and vice versa; temperature rows by baseline-s26). Reason: grouping by a
+  compared model's own loss selects tokens where it was unlucky (regression to the mean).
+  The two baseline seeds correlate 0.95 per token but differ by std 0.80 nats. Decile 9,
+  p2 − baseline (mean of seeds): own-baseline grouping −0.80, cross-seed −0.52, mean of
+  the 4 trained models −0.53, mean of all 6 eval rows −0.57. `per_token_eval.py` output
+  tables use the all-rows mean; `make_figures.py` uses cross-seed.
+  Side finding: grouped by token rarity in val, p2's gain is small even for the rarest
+  decile (−0.07) and the cost largest for the most common tokens (+0.31): p2 helps tokens
+  that are hard *in context*, not rare vocabulary.
+- **Ensemble analysis** (11 Dec; `make_figures.py` → `figures/tables.txt`). Mixing
+  probabilities, (1 − w)·p_a + w·p_b, needs only each model's target-token probability, so
+  it is exact from the per-token losses. Best val bpb: baseline + baseline-s26 1.3118
+  (w 0.49); baseline + p2-s26 1.3247 (w 0.28); baseline + p2 (same seed) 1.3264. My guess
+  that p2 is the better ensemble partner was wrong on average: a second seed helps more.
+  On the tail (w = 0.5) p2 is the better partner: M₂ 4.019 vs 4.078, share p < 0.01
+  28.3% vs 28.7%. Same mean-vs-tail trade-off, one level up. p2 alone beats the baseline
+  on its own objective on held-out data (M₂ 4.069 vs 4.175). Caveats: w chosen on val
+  (one parameter, 6M tokens); ensembles cost 2× inference, so analysis only.
+- **What makes tokens hard** (11 Dec; same tables). Mainly word onsets (first piece of a
+  new word): 81% of the hardest decile vs 8% of the easiest; baseline loss 4.68 on onsets
+  vs 2.09 on continuations. Weaker: capitalized tokens in the harder half, little context
+  (first 16 tokens of an eval window: 4.7% vs 1.3%), frequency (decile 9 tokens ~3× rarer).
+  **Correction (Simpson's paradox):** pooled, p2 looks worst on continuations (+0.16) and
+  punctuation (+0.21) vs word onsets (+0.06). But within *every* decile p2 does better on
+  continuations than on onsets (decile 0: +0.34 vs +0.51; decile 9: −0.87 vs −0.44).
+  Continuations are mostly easy (87% of decile 0, 18% of decile 9), and p2 loses on easy
+  tokens whatever their type. Reweighted to the onsets' difficulty mix: continuations
+  −0.26 vs onsets +0.06. So p2's cost falls on easy tokens, not on a token type; report
+  the within-decile matrix (`tables.txt`), not pooled category numbers.
+  Hypothesis: at equal loss, continuation errors are confident wrong completions and
+  onset errors are spread-out guesses; p2's hedge insures the former. **Checked (11 Dec,
+  entropy of baseline-s26, cross-seed):** within the same decile the baseline is much
+  surer on continuations (decile 9 entropy 3.46 vs 5.16 nats on onsets). In every decile
+  p2 does best where the baseline was surest (decile 9: −0.83 sure third, −0.31 unsure
+  third). Conditioning on entropy shrinks the continuation − onset gap from −0.29 to
+  −0.09, so about two thirds of the category effect is confidence. Summary: p2 pays off
+  where the baseline is confidently wrong and costs most where it is right but unsure.
+  The baseline is not overconfident on average (T > 1 raises its mean loss), so p2 is
+  insurance against confident errors, not a calibration fix.
+- **Controls for p2: temperature only** (decided 11 Dec). Also checked post-hoc mixing of the
+  baseline with uniform or unigram (laptop-train counts) distributions: dominated (ε = 0.2:
+  decile 9 only −0.13 vs −0.47 for T = 1.2 at similar easy-token cost; M₂ worse than the
+  baseline), because a fixed floor helps only the extreme tokens while temperature, like
+  p2, acts in proportion to the loss. Not in the report, to keep it focused.
 - **Same GPU type and precision for both runs** (decided). Otherwise hardware or rounding
   differences mix into the ablation result.
 
@@ -168,6 +214,12 @@ Much of this goes straight into the report.
 
 ## Test thresholds
 
+- **Tests: overfit check + three own tests** (decided 12 Dec). The overfit-one-batch test
+  is the check prescribed in the spec's "Checks" section; a grader might not count it as
+  one of the three own tests ("beyond the supplied tests"). So three more: causality,
+  loss_power, and a test that the nonfinite-gradient guard in `train_step` fires before
+  `optimizer.step()` (inject inf via a gradient hook; weights must stay unchanged). The
+  guard never fired in the 4 full runs (largest grad norm ~51, early, finite).
 - **Overfit test** (`test_overfits_one_batch`, decided): 1 layer, width 16, 2 heads,
   context 8, vocab 32, two fixed sequences of 9 IDs, 100 AdamW updates at `lr=1e-2`.
   Measured (seeds 0, 1, 666): first loss 3.48–3.50, last 0.006–0.008. At `lr=1e-3` the
@@ -175,3 +227,57 @@ Much of this goes straight into the report.
   Asserts: first loss within 0.3 of `ln(32) = 3.47` (untrained model guesses uniformly;
   catches wrong init/logit scale) and last loss `< 0.1` (~15x margin over measured,
   so not flaky, but far below the start).
+
+## Future work (ideas, not done)
+
+Follow from the results above; papers listed from memory, verify before citing.
+
+- **Excess-loss weighting.** p2 upweights all hard tokens, including unlearnable ones (IDs,
+  random names). Weight by loss minus a reference model's loss instead, so only
+  learnable-hard tokens get more weight. Rho-1 (Lin et al., NeurIPS 2024, arXiv
+  2404.07965) does this by token selection, building on RHO-LOSS (Mindermann et al., ICML
+  2022). The reference must know more than the current model: the other seed is useless
+  here (excess loss vs an equal model is mostly seed noise, std 0.8 per token); the final
+  baseline used while training a new model from scratch would work. Expectation: Rho-1's
+  gains come from a reference trained on better data and show on downstream tasks; on
+  in-distribution bpb, skipping tokens likely costs (bpb counts every token), at most a
+  faster start (curriculum effect). Also +1 reference forward pass per step.
+- **Self-distillation from the trained baseline.** Train a new model on the baseline's
+  full predicted distribution (soft targets, KL) instead of, or mixed with, the one-hot
+  next token. Soft targets carry *where* to be uncertain and which wrong tokens are almost
+  right: learned humility, unlike uniform (label smoothing) or loss-sized (p2) hedging.
+  Students distilled from a same-size teacher can beat it ("born-again networks",
+  Furlanello et al., ICML 2018). The ensemble result (1.3118 vs 1.3404 bpb) shows two
+  runs hold complementary knowledge that distillation could compress into one model.
+  Fair comparison: it uses two training runs, so compare against other two-run uses
+  (the ensemble, or one run trained twice as long), not the single baseline. Note:
+  teachers trained with label smoothing distill worse (Müller et al., NeurIPS 2019).
+- **Other "less confident" methods at equal cost.** Compare p2 with label smoothing
+  (Müller, Kornblith, Hinton, NeurIPS 2019) and a confidence penalty (Pereyra et al.,
+  2017) at matched bpb cost: does p2 put its humility in better places (confident errors)?
+- **Learned per-token temperature.** A small head predicting T per position could keep
+  the tail gains without the cost on easy tokens (follows from the entropy result).
+- **Who are the individuals?** p2 is egalitarian over tokens. Power means or worst-case
+  over documents or domains is closer to fairness/robustness: Group DRO (Sagawa et al.,
+  ICLR 2020), DoReMi (Xie et al., NeurIPS 2023), welfare/malfare power means across
+  groups (Cousins, NeurIPS 2021), Hashimoto et al. (ICML 2018).
+- **Tilted ERM** (Li et al., ICLR 2021) instead of power means: exponential tilt, a smooth
+  knob from mean to max; negative tilt gives robustness to outliers (noise-hard tokens).
+- **p near 1 and p schedules.** Near p = 1 the bpb cost grows ~(p − 1)² while the tail
+  change is ~linear in (p − 1). Rough prediction from the p = 2 run for p = 1.2: bpb
+  cost ≈ 0.047 · 0.04 ≈ 0.002 (below seed noise), M₂ ≈ 4.15 (baseline 4.175). Write this
+  down before any p = 1.2 run. Schedules (p: 2 → 1 during the LR decay) would show how
+  much tail gain survives a return to mean cross-entropy.
+- **Best p for bpb at a fixed budget.** A quadratic through the laptop means (p = 0.5, 1, 2)
+  puts the minimum near p ≈ 0.55 with a 0.003 gain, below laptop seed noise (p = 2 seeds
+  differ by 0.042). At the optimum theory favors p = 1, but the full runs are not
+  converged (val loss still −0.005 per 1000 steps at the end; ~18 tokens per parameter),
+  so a slightly different p could help at fixed compute. No sign of that for p = 2 (gap
+  stable from 22k steps). Testing p < 1 properly needs several seeds per p (a sweep).
+- **Effects beyond loss.** Distribution shift (Wikipedia eval with contamination check);
+  generation quality, where loss truncation (Kang & Hashimoto, ACL 2020) finds that
+  dropping high-loss examples helps, the opposite direction of p2.
+- **Background.** Focal loss (Lin et al., ICCV 2017); CVaR DRO (Levy et al., NeurIPS
+  2020); calibration and temperature scaling (Guo et al., ICML 2017); proper scoring rules
+  (Gneiting & Raftery, JASA 2007); hard vs ambiguous examples (Swayamdipta et al., EMNLP
+  2020); deep ensembles (Lakshminarayanan et al., NeurIPS 2017).
