@@ -42,7 +42,6 @@ the hardest 10% of tokens and on its own objective. The report has the analysis.
 | Model and training code | [`code/model.py`](code/model.py), [`code/train.py`](code/train.py) |
 | Tests | [`tests/test_student.py`](tests/test_student.py) (3 tests, each with what it catches and misses); supplied tests in `tests/` |
 | Test explanations and bug demo | *(TODO: `report/tests.md`, `report/bug_demo/`)* |
-| Decisions and numbers | [`DECISIONS.md`](DECISIONS.md) (every choice, with date and reason) |
 | Figures and analysis scripts | [`report/figures/`](report/figures/), [`report/per_token_eval.py`](report/per_token_eval.py), [`report/make_figures.py`](report/make_figures.py) |
 | Configs | [`configs/final.json`](configs/final.json) (GPU runs), [`configs/laptop.json`](configs/laptop.json) (local checks) |
 

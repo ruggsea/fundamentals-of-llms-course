@@ -19,3 +19,6 @@ data/a1/*
 data/a1/splits/*
 !data/a1/splits/split.json
 !data/a1/splits/laptop-*.txt
+
+# private notes, kept locally
+assignment1/DECISIONS.md
