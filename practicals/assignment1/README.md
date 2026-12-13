@@ -38,7 +38,7 @@ the hardest 10% of tokens and on its own objective. The report has the analysis.
 
 | What | Where |
 |---|---|
-| Report | `report/` *(TODO: add file name)* |
+| Report | [`report/report.md`](report/report.md) (PDF: TODO) |
 | Model and training code | [`code/model.py`](code/model.py), [`code/train.py`](code/train.py) |
 | Tests | [`tests/test_student.py`](tests/test_student.py) (3 tests, each with what it catches and misses); supplied tests in `tests/` |
 | Test explanations and bug demo | *(TODO: `report/tests.md`, `report/bug_demo/`)* |
@@ -111,12 +111,27 @@ python assignment1/report/per_token_eval.py --data data/a1/final --device cuda \
   --run baseline-s26=runs/a1-baseline-s26 --run p2-s26=runs/a1-variant-s26 \
   --run base-T1.1=runs/a1-baseline@1.1 --run base-T1.2=runs/a1-baseline@1.2
 
-python assignment1/report/make_figures.py --losses runs/per-token-final/per_token_losses.npz \
+# more temperatures (a later, separate job; baseline and p2 again, giving identical losses)
+python assignment1/report/per_token_eval.py --data data/a1/final --device cuda \
+  --out runs/per-token-temps \
+  --run baseline=runs/a1-baseline --run p2=runs/a1-variant \
+  --run base-T1.3=runs/a1-baseline@1.3 --run base-T1.4=runs/a1-baseline@1.4 \
+  --run base-T1.5=runs/a1-baseline@1.5
+
+# CPU only, no checkpoints needed: reads the saved per-token losses
+python assignment1/report/make_figures.py \
+  --losses runs/per-token-final/per_token_losses.npz runs/per-token-temps/per_token_losses.npz \
   --data data/a1/final --out assignment1/report/figures
 ```
 
-`RUN@T` scores a checkpoint at softmax temperature T. That's the control for the variant's
-lower confidence.
+- `per_token_eval.py` (needs the checkpoints; run on the GPU) scores every validation token
+  with each checkpoint. It saves the per-token losses (`per_token_losses.npz`), plus
+  bpb, M_p, percentiles and decile tables, in `output.txt`.
+- `RUN@T` scores a checkpoint at softmax temperature T. That's the control for the
+  variant's lower confidence.
+- `make_figures.py` writes `figures/deciles.png` and `figures/tables.txt` (ensembles,
+  token categories, temperature control). Deciles are cross-seed: tokens are grouped by
+  the loss of the baseline with the other seed.
 
 ### 5. Package, upload and verify the models
 
