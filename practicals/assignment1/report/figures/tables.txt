@@ -29,3 +29,30 @@ continuation            +0.34  +0.48  +0.41  +0.28  +0.12  -0.03  -0.18  -0.33  
 capitalized             +0.43  +0.65  +0.64  +0.54  +0.37  +0.20  +0.07  -0.08  -0.25  -0.52   +0.091
 punctuation             +0.40  +0.60  +0.55  +0.43  +0.27  +0.10  -0.06  -0.22  -0.40  -0.71   +0.209
 first 16 of window      +0.39  +0.51  +0.47  +0.38  +0.26  +0.15  +0.05  -0.06  -0.19  -0.40   +0.074
+
+p2 − baseline (mean of seeds) | p2 − baseline at T = 1.3 (seed 0), nats; groups = cross-seed deciles
+                           all     0-5     6-8       9  |     all     0-5     6-8       9
+all tokens              +0.115  +0.346  -0.134  -0.524  |  -0.022  +0.025  -0.146  +0.072
+word onset              +0.058  +0.453  -0.054  -0.442  |  -0.094  -0.106  -0.156  +0.088
+continuation            +0.156  +0.301  -0.313  -0.865  |  +0.038  +0.075  -0.126  +0.004
+capitalized             +0.091  +0.405  -0.070  -0.515  |  -0.045  -0.002  -0.128  +0.113
+punctuation             +0.209  +0.398  -0.208  -0.713  |  -0.001  +0.033  -0.136  +0.072
+first 16 of window      +0.074  +0.339  -0.072  -0.400  |  -0.045  -0.008  -0.141  +0.076
+
+Share (%) of each group (cross-seed deciles, seed 0 comparison)
+                           all     0-5     6-8       9
+word onset                44.8    26.8    68.6    80.9
+continuation              51.4    68.1    29.2    17.8
+capitalized               10.4     7.7    15.3    11.6
+punctuation                4.7     5.8     3.3     2.6
+first 16 of window         3.1     2.5     3.9     4.7
+
+Temperature control, seed 0 (deciles by baseline-s26; T > 1 flattens the trained baseline)
+model            M1     M2    p99  top decile  deciles 0-4
+baseline      3.249  4.175 10.080       8.081        1.164
+base-T1.1     3.268  4.118  9.611       7.808        1.260
+base-T1.2     3.315  4.101  9.264       7.614        1.371
+base-T1.3     3.384  4.114  9.005       7.476        1.495
+base-T1.4     3.468  4.148  8.808       7.379        1.631
+base-T1.5     3.565  4.198  8.656       7.313        1.778
+p2            3.362  4.069  9.311       7.548        1.556
