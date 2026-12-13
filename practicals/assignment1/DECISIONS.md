@@ -170,7 +170,10 @@ Much of this goes straight into the report.
 
 - **Choice** (decided, 10 Dec, before the GPU run): aggregate per-token training losses with a
   **power mean M_p, p = 2** instead of the plain mean (p = 1). `Config.loss_power`, set with
-  `train.py --loss-power 2.0`; default 1.0 = baseline, bit-identical to the old loss.
+  `train.py --loss-power 2.0`; default 1.0 = baseline, the same plain mean CE as the old loss.
+  Correction (13 Dec): equal to `F.cross_entropy` only up to float rounding, not bit-identical
+  (84/200 random cases bit-identical, differences ~2e-7, from summation order); test 3 uses
+  `allclose`. Irrelevant for the experiment (last float32 bit).
   Validation/bpb is unaffected: the supplied evaluator computes its own plain mean CE.
 - **Framing**: mean CE = −log(geometric mean of correct-token probabilities), so the baseline
   maximizes Nash welfare over token positions. For losses (bads) p > 1 is inequality-averse:
@@ -214,19 +217,27 @@ Much of this goes straight into the report.
 
 ## Test thresholds
 
-- **Tests: overfit check + three own tests** (decided 12 Dec). The overfit-one-batch test
-  is the check prescribed in the spec's "Checks" section; a grader might not count it as
-  one of the three own tests ("beyond the supplied tests"). So three more: causality,
-  loss_power, and a test that the nonfinite-gradient guard in `train_step` fires before
-  `optimizer.step()` (inject inf via a gradient hook; weights must stay unchanged). The
-  guard never fired in the 4 full runs (largest grad norm ~51, early, finite).
-- **Overfit test** (`test_overfits_one_batch`, decided): 1 layer, width 16, 2 heads,
+- **Three tests** (decided 12–13 Dec): overfit one batch, causality, loss_power. Checked the
+  supplied tests (`test_interfaces.py`, `test_bpe_interfaces.py`): shapes, finite loss, one
+  step runs, BPE round trip; none checks that the loss decreases. Their docstring says they
+  "do not establish causal masking, target alignment or correct updates": the overfit test
+  covers correct updates and (via a 0..8 check) target alignment, the causality test covers masking, and the
+  loss_power test covers the modification. So the overfit test goes beyond the supplied
+  tests and counts as one of the three. Considered and dropped: a fourth test that the
+  nonfinite-gradient guard fires before `optimizer.step()` (inject inf via a gradient
+  hook); the guard never fired in the 4 full runs (largest grad norm ~51, early, finite).
+- **Overfit test** (`test_overfit_one_batch`, decided): 1 layer, width 16, 2 heads,
   context 8, vocab 32, two fixed sequences of 9 IDs, 100 AdamW updates at `lr=1e-2`.
   Measured (seeds 0, 1, 666): first loss 3.48–3.50, last 0.006–0.008. At `lr=1e-3` the
   last loss is only ~1.78, too slow for a clear check, hence `1e-2`.
   Asserts: first loss within 0.3 of `ln(32) = 3.47` (untrained model guesses uniformly;
   catches wrong init/logit scale) and last loss `< 0.1` (~15x margin over measured,
   so not flaky, but far below the start).
+  Verified 13 Dec which bugs the memorizing part catches: missing backward or optimizer
+  step fail (last loss stays 3.48). Not caught: a reversed target shift (memorizing the
+  previous token is easy: last 0.008), no shift (fails only by luck: first loss 3.16, 0.31
+  off ln 32), a missing zero_grad (Adam rescales accumulated gradients: last 0.025). Hence
+  the added check `make_targets(0..8)`: targets must equal inputs + 1.
 
 ## Future work (ideas, not done)
 
