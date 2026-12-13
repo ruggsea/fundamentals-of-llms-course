@@ -1,7 +1,7 @@
 """Report figures and tables from the saved per-token losses (no model or GPU needed).
 
   python assignment1/report/make_figures.py --losses runs/per-token-final/per_token_losses.npz \
-      --data data/a1/final --out assignment1/report/figures
+      runs/per-token-temps/per_token_losses.npz --data data/a1/final --out assignment1/report/figures
 
 Reads the npz written by per_token_eval.py. All arrays score the same validation tokens
 in the same order (loss i belongs to target token val[i + 1]), so differences are paired.
@@ -62,6 +62,64 @@ def plot_decile_differences(ax, losses):
     ax.grid(axis="y", color="#e5e5e5", linewidth=0.8)
     ax.spines[["top", "right"]].set_visible(False)
     ax.legend(frameon=False, fontsize=8, loc="lower left")
+
+
+def plot_vs_temperature(ax, losses, t="1.3"):
+    """p2 − baseline at temperature t, per decile: similar mean loss, different shape?
+
+    Seed 0 only (the temperatures were scored for seed 0); deciles by baseline-s26, which is
+    independent of both. T = 1.3 has a slightly higher mean loss than p2 (3.384 vs. 3.362), so it
+    is, if anything, favoured on hard tokens: where p2 still wins, the win is not just flattening.
+    """
+    deciles = np.arange(10)
+    diff = decile_means(losses["p2"] - losses[f"base-T{t}"], cross_seed_buckets(losses)[0])
+    ax.axhline(0, color=TEMPERATURE[t], linewidth=1.5, label=f"baseline, T = {t}")
+    ax.plot(deciles, diff, color=P2, linewidth=2, marker="o", markersize=5,
+            markerfacecolor="white", label="p = 2 (seed 0)")
+    ax.set_xticks(deciles)
+    ax.set_xlabel("token difficulty decile by other-seed baseline loss (0 = easiest)")
+    ax.set_ylabel(f"loss − loss at T = {t} (nats)")
+    ax.set_title(f"p = 2 vs. a flatter baseline (T = {t}, similar mean loss)", fontsize=10, loc="left")
+    ax.grid(axis="y", color="#e5e5e5", linewidth=0.8)
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.legend(frameon=False, fontsize=8, loc="lower left")
+
+
+def temperature_table(losses):
+    """Per model: mean loss (M1), p2's objective (M2), p99, cross-seed top decile and easy half."""
+    bucket = cross_seed_buckets(losses)[0]
+    names = ["baseline"] + [f"base-T{t}" for t in TEMPERATURE if f"base-T{t}" in losses] + ["p2"]
+    lines = ["Temperature control, seed 0 (deciles by baseline-s26; T > 1 flattens the trained baseline)",
+             f"{'model':12s} {'M1':>6s} {'M2':>6s} {'p99':>6s} {'top decile':>11s} {'deciles 0-4':>12s}"]
+    for name in names:
+        x = losses[name]
+        lines.append(f"{name:12s} {x.mean():6.3f} {np.sqrt(np.mean(x ** 2)):6.3f} {np.percentile(x, 99):6.3f} "
+                     f"{x[bucket == 9].mean():11.3f} {x[bucket < 5].mean():12.3f}")
+    return lines
+
+
+GROUPS = [("all", range(10)), ("0-5", range(6)), ("6-8", range(6, 9)), ("9", [9])]
+
+
+def category_group_table(losses, categories):
+    """Per token category and difficulty group: p2 − baseline (both seeds) and p2 − T1.3 (seed 0)."""
+    buckets = cross_seed_buckets(losses)
+    in_group = lambda bucket, ds: np.isin(bucket, list(ds))
+    vs_base = [losses[v] - losses[b] for b, v in SEEDS]
+    vs_temp = losses["p2"] - losses["base-T1.3"]
+    header = f"{'':22s}" + "".join(f"{g:>8s}" for g, _ in GROUPS) + "  |" + "".join(f"{g:>8s}" for g, _ in GROUPS)
+    lines = ["p2 − baseline (mean of seeds) | p2 − baseline at T = 1.3 (seed 0), nats; groups = cross-seed deciles",
+             header]
+    for name, mask in [("all tokens", np.ones(len(vs_temp), bool))] + categories:
+        left = [np.mean([d[mask & in_group(k, ds)].mean() for d, k in zip(vs_base, buckets)]) for _, ds in GROUPS]
+        right = [vs_temp[mask & in_group(buckets[0], ds)].mean() for _, ds in GROUPS]
+        lines.append(f"{name:22s}" + "".join(f"{x:+8.3f}" for x in left) + "  |"
+                     + "".join(f"{x:+8.3f}" for x in right))
+    share = lambda mask, ds: 100 * mask[in_group(buckets[0], ds)].mean()
+    lines += ["", "Share (%) of each group (cross-seed deciles, seed 0 comparison)", header.split("  |")[0]]
+    for name, mask in categories:
+        lines.append(f"{name:22s}" + "".join(f"{share(mask, ds):8.1f}" for _, ds in GROUPS))
+    return lines
 
 
 def mixture_loss(loss_a, loss_b, w):
@@ -128,6 +186,8 @@ def token_table(losses, val, tokenizer):
     for name, mask in [("all tokens", np.ones(len(targets), bool))] + categories:
         lines.append(f"{name:22s}" + "".join(f"{cell(mask, d):+7.2f}" for d in range(10))
                      + f"  {pooled(mask):+7.3f}")
+    if "base-T1.3" in losses:
+        lines += [""] + category_group_table(losses, categories)
     return lines
 
 
@@ -142,8 +202,12 @@ def main():
     for path in args.losses:                            # later files add rows (e.g. more temperatures)
         with np.load(path) as data:
             losses.update({k: data[k] for k in data.files if not k.endswith(("_entropy", "_top1"))})
-    fig, ax = plt.subplots(figsize=(6.4, 3.6), dpi=200)
-    plot_decile_differences(ax, losses)
+    both = "base-T1.3" in losses                       # second panel needs the extra temperatures
+    fig, axes = plt.subplots(1, 2 if both else 1, figsize=(12, 3.8) if both else (6.4, 3.6), dpi=200,
+                             squeeze=False)
+    plot_decile_differences(axes[0, 0], losses)
+    if both:
+        plot_vs_temperature(axes[0, 1], losses)
     fig.tight_layout()
     args.out.mkdir(parents=True, exist_ok=True)
     fig.savefig(args.out / "deciles.png")
@@ -158,6 +222,8 @@ def main():
                             for i in range(tokenizer.get_vocab_size())])
         n_bytes = lengths[val[1:]].sum()
         lines = ensemble_table(losses, n_bytes) + [""] + token_table(losses, val, tokenizer)
+        if both:
+            lines += [""] + temperature_table(losses)
         (args.out / "tables.txt").write_text("\n".join(lines) + "\n")
         print("\n".join(lines))
         print(f"saved {args.out / 'tables.txt'}")
