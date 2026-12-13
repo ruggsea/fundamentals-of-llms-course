@@ -65,8 +65,8 @@ class Attention(nn.Module):
         q = rotate(q, cos[:T], sin[:T])                  # positions via rotation
         k = rotate(k, cos[:T], sin[:T])
         scores = q @ k.transpose(-2, -1) / math.sqrt(D)          # [B, H, T, T]
-        mask = torch.ones(T, T, dtype=torch.bool, device=x.device).tril() # both on same device
-        scores = scores.masked_fill(~mask, float("-inf"))         # hide future j > i
+        #mask = torch.ones(T, T, dtype=torch.bool, device=x.device).tril() # both on same device
+        #scores = scores.masked_fill(~mask, float("-inf"))         # hide future j > i
         weights = scores.float().softmax(dim=-1).to(v.dtype)     # each row sums to 1
         y = weights @ v                                  # [B, H, T, D]
         y = y.transpose(1, 2).reshape(B, T, C)           # [B, T, C], heads side by side
