@@ -1,5 +1,9 @@
 # Fundamentals of LLMs
 
+> **Assignment 1 submission:** see [`practicals/assignment1/README.md`](practicals/assignment1/README.md).
+> Models: https://huggingface.co/andiiiii/llm-assignment1-gpt28m, revision `61453587c557d46674cc844d6c6bab886c87c43f`.
+> The rest of this README is the original course page.
+
 Winter semester 2026/27 · Uni Graz · [Course registration](https://online.uni-graz.at/kfu_online/wbLv.wbShowLVDetail?pStpSpNr=1005778&pSpracheNr=1) · [Course page](https://cs2.uni-graz.at/teaching/fundamentals-of-llms/)
 
 Slides: https://ruggsea.github.io/fundamentals-of-llms-course/
