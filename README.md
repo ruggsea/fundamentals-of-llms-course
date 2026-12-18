@@ -30,9 +30,9 @@ Slides and reading lists will be added as we work through them.
 | 05 | 12 & 19 Nov | Training. Assignment 1 released. | [slides](https://ruggsea.github.io/fundamentals-of-llms-course/slides/?deck=lectures/05-training.md) |
 | A1 | 12 Nov | Assignment 1. | [slides](https://ruggsea.github.io/fundamentals-of-llms-course/slides/?deck=lectures/assignment1.md) |
 | 06 | 26 Nov | Data cleaning and filtering. | [slides](https://ruggsea.github.io/fundamentals-of-llms-course/slides/?deck=lectures/06-data-cleaning.md) |
-| 07 | 03 Dec | Data mixing. | [slides](https://ruggsea.github.io/fundamentals-of-llms-course/slides/?deck=lectures/07-data-mixing.md) |
-| 08 | 10 Dec | Inference. Room: SR 15.05 (room change). | after the session |
-| 09 | 17 Dec | Evaluation. | after the session |
+| 07 | 03 Dec | Data mixing. Room: SR 15.05 (room change). | [slides](https://ruggsea.github.io/fundamentals-of-llms-course/slides/?deck=lectures/07-data-mixing.md) |
+| 08 | 10 Dec | Inference. | [slides](https://ruggsea.github.io/fundamentals-of-llms-course/slides/?deck=lectures/08-inference.md) |
+| 09 | 17 Dec | Evaluation. | [slides](https://ruggsea.github.io/fundamentals-of-llms-course/slides/?deck=lectures/09-evaluation.md) |
 | | 16–18 Dec | Assignment 1 defences, bookable slots | |
 | 10 | 07 Jan | Post-training. | after the session |
 | 11 | 14 Jan | DPO & GRPO. | after the session |
@@ -101,6 +101,24 @@ The reading material from the slides, per lecture.
 - Su et al. 2024, [Nemotron-CC](https://arxiv.org/abs/2412.02595). Classifier ensembles and rewriting.
 - Stanford CS336, lectures [13](https://github.com/stanford-cs336/lectures/blob/main/lecture_13.py) and [14](https://github.com/stanford-cs336/lectures/blob/main/lecture_14.py). Data, with code.
 - [datatrove](https://github.com/huggingface/datatrove), examples/fineweb.py. The whole FineWeb recipe in one file.
+
+**08 · Inference** (10 Dec)
+
+- Read Raschka, [Understanding and Coding the KV Cache in LLMs from Scratch](https://magazine.sebastianraschka.com/p/coding-the-kv-cache-in-llms).
+- Read Raschka, [A Visual Guide to Attention Variants in Modern LLMs](https://magazine.sebastianraschka.com/p/visual-attention-variants).
+- Work through the Scaling book, [ch. 7: All About Transformer Inference](https://jax-ml.github.io/scaling-book/inference).
+- Read CS336, [lecture 10: inference](https://github.com/stanford-cs336/lectures/blob/main/lecture_10.py).
+- Skim Dettmers et al. 2022, [LLM.int8()](https://arxiv.org/abs/2208.07339), and Kwon et al. 2023, [PagedAttention](https://arxiv.org/abs/2309.06180).
+
+**09 · Evaluation** (17 Dec)
+
+- Read CS336, [lecture 12: evaluation](https://github.com/stanford-cs336/lectures/blob/main/lecture_12.py).
+- Read Miller 2024, [Adding Error Bars to Evals](https://arxiv.org/abs/2411.00640).
+- Read Zheng et al. 2023, [Judging LLM-as-a-Judge](https://arxiv.org/abs/2306.05685), Sections 3–4.
+- Read Chiang et al. 2024, [Chatbot Arena](https://arxiv.org/abs/2403.04132).
+- Read Wang et al. 2024, [MMLU-Pro](https://arxiv.org/abs/2406.01574) and Rein et al. 2023, [GPQA](https://arxiv.org/abs/2311.12022).
+- Read Raschka, [The 4 Main Approaches to LLM Evaluation](https://magazine.sebastianraschka.com/p/llm-evaluation-4-approaches) and Wolfe, [Applying Statistics to LLM Evaluations](https://cameronrwolfe.substack.com/p/stats-llm-evals).
+- Read Dan Luu, [The benchmarkpocalypse](https://danluu.com/benchpocalypse/) (not an LLM benchmark paper: an analogy about gaming a benchmark).
 
 Additional resources and reading material will be posted in the Discord.
 

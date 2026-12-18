@@ -79,6 +79,7 @@ python3 -m http.server 8765</code></pre>
       width: 1600, height: 900, margin: 0.04,
       hash: true, slideNumber: 'c/t', progress: true, controls: false, transition: 'none', backgroundTransition: 'none',
       autoAnimateDuration: 0.6, autoAnimateEasing: 'ease-in-out',
+      pdfSeparateFragments: false,   // in the handout every fragment is on the page, final state
       plugins: [ RevealMarkdown, RevealHighlight, RevealNotes ]
     }).then(() => {
       const root = document.querySelector('.reveal .slides');
@@ -89,6 +90,7 @@ python3 -m http.server 8765</code></pre>
       setupTokenizerDemo();
       setupAttentionDemo();
       setupDial();
+      setupInferenceDemos();
       setupClickAdvance();
     });
     });
@@ -160,7 +162,7 @@ python3 -m http.server 8765</code></pre>
     function setupClickAdvance() {
       document.addEventListener('click', e => {
         if (e.defaultPrevented) return;
-        if (e.target.closest('a, button, input, .run-wrap, .source, .progress, #gg-board, #gg-keys, #gg-count, #gg-result, #gg-avg, #tok-demo, #attn-demo, #dial-demo')) return;
+        if (e.target.closest('a, button, input, .run-wrap, .source, .progress, #gg-board, #gg-keys, #gg-count, #gg-result, #gg-avg, #tok-demo, #attn-demo, #dial-demo, #nvtop-demo, #kv-demo, #sample-demo')) return;
         if (Reveal.getCurrentSlide() && Reveal.getCurrentSlide().querySelector('#gg-board')) return;   // the game: arrows only
         if (Reveal.getCurrentSlide() && Reveal.getCurrentSlide().querySelector('#tok-input:focus')) return;   // typing in the tokenizer demo
         Reveal.next();
@@ -390,6 +392,144 @@ python3 -m http.server 8765</code></pre>
       }
       slider.addEventListener('input', render);
       slider.addEventListener('keydown', e => e.stopPropagation(), true);
+      render();
+    }
+
+    // ---- inference demos (deck 08): nvtop mode switcher, KV-cache O(T^2) vs O(T) stepper, real A1 sampling explorer.
+    function setupInferenceDemos() {
+      const initAll = root => {
+        buildNvtop(root);
+        buildKvDemo(root);
+        buildSampleDemo(root);
+      };
+      Reveal.addEventListener('slidechanged', e => initAll(e.currentSlide));
+      document.querySelectorAll('.reveal .slides section').forEach(initAll);
+    }
+
+    function buildNvtop(section) {
+      const box = section && section.querySelector('#nvtop-demo');
+      if (!box || box.dataset.on) return;
+      box.dataset.on = '1';
+      const modes = {
+        prefill: {
+          title: 'PREFILL · 512 prompt tokens in 1 pass ([1, 512, 512])',
+          sm: 91, bw: 32, vramW: 10, vramKv: 2,
+          smCol: 'green', bwCol: 'cyan',
+          note: 'COMPUTE-BOUND: 111.2 MB of A1 weights read once and reused across all 512 prompt tokens (~10,700 tok/s on M4 GPU).'
+        },
+        decode1: {
+          title: 'DECODE · batch = 1, 1 new token per pass ([1, 1, 512])',
+          sm: 2, bw: 96, vramW: 10, vramKv: 2,
+          smCol: 'red', bwCol: 'red',
+          note: 'MEMORY-BOUND: math cores sit idle >98% of the step waiting for all 27.8M weights to cross the bus for 1 token.'
+        },
+        decode32: {
+          title: 'DECODE · batch = 32 concurrent users ([32, 1, 512])',
+          sm: 58, bw: 94, vramW: 10, vramKv: 48,
+          smCol: 'amber', bwCol: 'cyan',
+          note: 'SHARED WEIGHT READ: 1 weight trip now feeds 32 tokens at once (32× MLP work/byte), while 32 KV caches fill VRAM.'
+        }
+      };
+      let cur = 'decode1';
+      const render = () => {
+        const m = modes[cur];
+        box.querySelectorAll('[data-nvmode]').forEach(b => b.classList.toggle('active', b.dataset.nvmode === cur));
+        box.querySelector('.nv-mode-title').textContent = m.title;
+        const smF = box.querySelector('.nv-sm-fill'), bwF = box.querySelector('.nv-bw-fill');
+        smF.style.width = m.sm + '%'; smF.className = 'nv-fill nv-sm-fill ' + m.smCol;
+        bwF.style.width = m.bw + '%'; bwF.className = 'nv-fill nv-bw-fill ' + m.bwCol;
+        box.querySelector('.nv-sm-pct').textContent = m.sm + '%';
+        box.querySelector('.nv-bw-pct').textContent = m.bw + '%';
+        box.querySelector('.nv-vram-w').style.width = m.vramW + '%';
+        box.querySelector('.nv-vram-kv').style.width = m.vramKv + '%';
+        box.querySelector('.nv-vram-kv').textContent = m.vramKv > 10 ? '32× KV caches' : 'KV';
+        box.querySelector('.nv-mode-note').textContent = m.note;
+      };
+      box.querySelectorAll('[data-nvmode]').forEach(b => {
+        b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); cur = b.dataset.nvmode; render(); }, true);
+      });
+      render();
+    }
+
+    function buildKvDemo(section) {
+      const box = section && section.querySelector('#kv-demo');
+      if (!box || box.dataset.on) return;
+      box.dataset.on = '1';
+      const toks = ['Graz', 'is', 'a', 'city', 'in', 'Austria'];
+      let cached = true;
+      const grid = box.querySelector('.kv-grid');
+      const summary = box.querySelector('.kv-summary');
+      const render = () => {
+        box.querySelectorAll('[data-kvmode]').forEach(b => b.classList.toggle('active', (b.dataset.kvmode === 'cached') === cached));
+        let proj = 0, rowsHtml = '';
+        for (let step = 1; step <= 5; step++) {
+          let chips = '';
+          for (let j = 0; j <= step; j++) {
+            const isLast = j === step;
+            let cls = 'kv-chip ';
+            if (!cached) { cls += 'recomp'; proj++; }
+            else if (step === 1 || isLast) { cls += 'fresh'; proj++; }
+            else { cls += 'cached'; }
+            chips += '<span class="' + cls + '">' + toks[j] + (cached && !isLast && step > 1 ? ' (K,V cached)' : ' (project Q,K,V)') + '</span>';
+          }
+          rowsHtml += '<div class="kv-step-row"><span class="kv-pass-lbl">pass ' + step + ':</span>' + chips + '</div>';
+        }
+        grid.innerHTML = rowsHtml;
+        summary.textContent = cached
+          ? 'With KV cache: ' + proj + ' token projections across 5 passes (O(T)). Black chips are read from VRAM cache, never recomputed.'
+          : 'No KV cache (our A1 starter generate): ' + proj + ' token projections across 5 passes (2+3+4+5+6 = O(T²)). Every red chip recomputes Q, K, V.';
+      };
+      box.querySelectorAll('[data-kvmode]').forEach(b => {
+        b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); cached = b.dataset.kvmode === 'cached'; render(); }, true);
+      });
+      render();
+    }
+
+    function buildSampleDemo(section) {
+      const box = section && section.querySelector('#sample-demo');
+      if (!box || box.dataset.on) return;
+      box.dataset.on = '1';
+      const top = [
+        { t: 'you ', z: 5.417 }, { t: 'people ', z: 5.308 }, { t: 'you can ', z: 4.911 },
+        { t: 'students ', z: 3.800 }, { t: 'a ', z: 3.604 }, { t: 'we ', z: 3.531 },
+        { t: 'all ', z: 3.419 }, { t: 'children ', z: 3.350 }
+      ];
+      const tSl = box.querySelector('.sd-tau'), pSl = box.querySelector('.sd-p');
+      const tVal = box.querySelector('.sd-tau-val'), pVal = box.querySelector('.sd-p-val');
+      const bars = box.querySelector('.sd-bars'), picked = box.querySelector('.sd-picked');
+      let lastKept = [];
+      const render = () => {
+        const tau = parseFloat(tSl.value), topP = parseFloat(pSl.value);
+        tVal.textContent = tau.toFixed(2); pVal.textContent = topP.toFixed(2);
+        const m = top[0].z;
+        const ex = top.map(x => Math.exp((x.z - m) / tau));
+        const s = ex.reduce((a, b) => a + b, 0);
+        const pr = ex.map(e => e / s);
+        let cum = 0; lastKept = [];
+        bars.innerHTML = top.map((item, i) => {
+          const keep = cum < topP;
+          cum += pr[i];
+          if (keep) lastKept.push({ t: item.t, p: pr[i] });
+          const col = keep ? '#b02c20' : '#b8b0a0';
+          return '<div class="srow"><span class="sw">"' + item.t + '"</span><span class="sz">z=' + item.z.toFixed(2) +
+            '</span><span class="sbar"><span style="width:' + (pr[i] * 100).toFixed(1) + '%;background:' + col +
+            '"></span></span><span class="sp">' + (pr[i] * 100).toFixed(1) + '%</span></div>';
+        }).join('');
+      };
+      const sampleBtn = box.querySelector('.sd-draw');
+      if (sampleBtn) {
+        sampleBtn.addEventListener('click', e => {
+          e.preventDefault(); e.stopPropagation();
+          const tot = lastKept.reduce((a, b) => a + b.p, 0);
+          let r = Math.random() * tot, chosen = lastKept[0].t;
+          for (const k of lastKept) { r -= k.p; if (r <= 0) { chosen = k.t; break; } }
+          picked.textContent = 'sampled: "A library is a place where ' + chosen + '…" (' + lastKept.length + ' of 8 in nucleus)';
+        }, true);
+      }
+      [tSl, pSl].forEach(sl => {
+        sl.addEventListener('input', render);
+        sl.addEventListener('keydown', e => e.stopPropagation(), true);
+      });
       render();
     }
   </script>

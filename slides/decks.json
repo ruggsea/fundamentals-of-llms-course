@@ -78,17 +78,17 @@
   "file": "07-data-mixing.md",
   "promise": "Mixture and quality decide the model more than architecture; mid-training and annealing are data decisions.",
   "title": "Data mixing",
-  "note": "",
+  "note": "Room: SR 15.05 (room change).",
   "available": true
  },
  {
   "n": "08",
   "date": "10 Dec",
   "file": "08-inference.md",
-  "promise": "Leaderboard results (assignment 1 due). Then: decoding is memory-bound; the KV cache, GQA/MLA and quantization exist to move fewer bytes.",
+  "promise": "Decoding is memory-bound; the KV cache, GQA and quantization exist to move fewer bytes.",
   "title": "Inference",
-  "note": "Room: SR 15.05 (room change).",
-  "available": false
+  "note": "",
+  "available": true
  },
  {
   "n": "09",
@@ -97,7 +97,7 @@
   "promise": "Perplexity, benchmarks and LLM judges measure different things; report the variance or report nothing.",
   "title": "Evaluation",
   "note": "",
-  "available": false
+  "available": true
  },
  {
   "n": "10",
